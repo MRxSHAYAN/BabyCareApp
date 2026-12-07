@@ -1,6 +1,7 @@
 import 'package:babycare/features/appbarnav/appbar_nav.dart';
 import 'package:babycare/features/home/widgets/feature_product.dart';
 import 'package:babycare/features/home/widgets/search_bar_widget.dart';
+import 'package:babycare/features/home/widgets/best_sellers_section.dart';
 import 'package:flutter/material.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -18,6 +19,8 @@ class HomeScreen extends StatelessWidget {
             SearchBarWidget(),
             SizedBox(height: 20),
             FeatureProduct(),
+            SizedBox(height: 10),
+            BestSellersSection(),
           ],
         ),
       ),
