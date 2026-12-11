@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../home/screen/home_screen.dart'; // update this path to match your HomeScreen file
+import 'package:babycare/features/home/screen/home_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -13,11 +13,11 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(seconds: 3), () {
+    Timer(const Duration(seconds: 2), () {
       if (mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
+          MaterialPageRoute(builder: (_) => const HomeScreen()),
         );
       }
     });
@@ -34,9 +34,9 @@ class _SplashScreenState extends State<SplashScreen> {
             RichText(
               text: const TextSpan(
                 style: TextStyle(
-                  fontSize: 46,
+                  fontSize: 52,
                   fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
+                  letterSpacing: -1,
                 ),
                 children: [
                   TextSpan(
@@ -50,14 +50,14 @@ class _SplashScreenState extends State<SplashScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             const Text(
               'SOFTNESS YOU CAN TRUST',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF1A1D1F),
-                letterSpacing: 3.2,
+                color: Color(0xFF8A929E),
+                letterSpacing: 4,
               ),
             ),
           ],
