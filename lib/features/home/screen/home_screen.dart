@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:babycare/features/appbarnav/appbar_nav.dart';
+import 'package:babycare/features/cart/cart_screen.dart';
 import 'package:babycare/features/home/widgets/best_sellers_section.dart';
 import 'package:babycare/features/home/widgets/categories_section.dart';
 import 'package:babycare/features/home/widgets/feature_product.dart';
 import 'package:babycare/features/home/widgets/search_bar_widget.dart';
+import 'package:babycare/features/orders/orders_screen.dart';
+import 'package:babycare/features/wishlist/wishlist_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,54 +18,60 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
 
+  final _pages = const [
+    _HomePage(),
+    WishlistScreen(),
+    CartScreen(),
+    OrdersScreen(),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
       extendBody: true,
-      body: SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // App bar
-              const AppbarNav(),
-
-              // Padded content
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    // Search bar
-                    SearchBarWidget(),
-                    SizedBox(height: 20),
-
-                    // Categories
-                    CategoriesSection(),
-                    SizedBox(height: 20),
-
-                    // Featured banner carousel
-                    FeatureProduct(),
-                    SizedBox(height: 28),
-
-                    // Best sellers grid
-                    BestSellersSection(),
-
-                    // Bottom clearance for floating nav
-                    SizedBox(height: 110),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      body: _pages[_tab],
       bottomNavigationBar: _BottomNav(
         currentIndex: _tab,
         onTap: (i) => setState(() => _tab = i),
+      ),
+    );
+  }
+}
+
+// ── Home tab content ──────────────────────────────────────────────────────────
+
+class _HomePage extends StatelessWidget {
+  const _HomePage();
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      bottom: false,
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AppbarNav(),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SearchBarWidget(),
+                  SizedBox(height: 20),
+                  CategoriesSection(),
+                  SizedBox(height: 20),
+                  FeatureProduct(),
+                  SizedBox(height: 28),
+                  BestSellersSection(),
+                  SizedBox(height: 110),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -111,12 +120,7 @@ class _NavBtn extends StatelessWidget {
   final int index;
   final int current;
   final ValueChanged<int> onTap;
-  const _NavBtn({
-    required this.icon,
-    required this.index,
-    required this.current,
-    required this.onTap,
-  });
+  const _NavBtn({required this.icon, required this.index, required this.current, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -132,12 +136,10 @@ class _NavBtn extends StatelessWidget {
           color: active ? const Color(0xFF568BC6) : Colors.transparent,
           shape: BoxShape.circle,
         ),
-        child: Icon(
-          icon,
-          size: 24,
-          color: active ? Colors.white : const Color(0xFF8A929E),
-        ),
+        child: Icon(icon, size: 24,
+            color: active ? Colors.white : const Color(0xFF8A929E)),
       ),
     );
   }
 }
+

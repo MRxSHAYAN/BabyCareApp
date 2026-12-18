@@ -39,3 +39,4 @@ class SearchBarWidget extends StatelessWidget {
     );
   }
 }
+

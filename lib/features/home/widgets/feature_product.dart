@@ -220,7 +220,7 @@ class _BannerCard extends StatelessWidget {
                     child: Image.network(
                       banner.imageUrl,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
+                      errorBuilder: (_, __, _) => Container(
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(20),
@@ -242,3 +242,4 @@ class _BannerCard extends StatelessWidget {
     );
   }
 }
+

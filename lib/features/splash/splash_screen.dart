@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:babycare/features/home/screen/home_screen.dart';
+import 'package:babycare/features/auth/auth_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -17,7 +17,7 @@ class _SplashScreenState extends State<SplashScreen> {
       if (mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
+          MaterialPageRoute(builder: (_) => const AuthScreen()),
         );
       }
     });
@@ -31,10 +31,25 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            // Logo icon
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: const Color(0xFFEEF4FB),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: const Icon(
+                Icons.child_care_rounded,
+                size: 44,
+                color: Color(0xFF568BC6),
+              ),
+            ),
+            const SizedBox(height: 20),
             RichText(
               text: const TextSpan(
                 style: TextStyle(
-                  fontSize: 52,
+                  fontSize: 40,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -1,
                 ),
@@ -45,19 +60,17 @@ class _SplashScreenState extends State<SplashScreen> {
                   ),
                   TextSpan(
                     text: 'Care',
-                    style: TextStyle(color: Color(0xFFB8D4F5)),
+                    style: TextStyle(color: Color(0xFF1A1D1F)),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             const Text(
-              'SOFTNESS YOU CAN TRUST',
+              'Everything your baby needs',
               style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
+                fontSize: 14,
                 color: Color(0xFF8A929E),
-                letterSpacing: 4,
               ),
             ),
           ],
@@ -66,3 +79,4 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 }
+

@@ -31,3 +31,4 @@ class AppColors {
   static const Color rating = Color(0xFFFFB800);
   static const Color discount = Color(0xFFEF4444);
 }
+
