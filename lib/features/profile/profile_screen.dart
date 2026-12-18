@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:babycare/app/theme/app_colors.dart';
 import 'package:babycare/features/auth/auth_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -6,139 +7,113 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final canPop = Navigator.canPop(context);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FA),
+      backgroundColor: AppColors.background,
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // ── Hero header ──────────────────────────
+            // ── Hero header ───────────────────────────
             Container(
               width: double.infinity,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF1A5DA8), Color(0xFF4B9EF9)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
-              ),
+              color: AppColors.primary,
               child: SafeArea(
                 bottom: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+                  padding:
+                      const EdgeInsets.fromLTRB(20, 16, 20, 28),
                   child: Column(
                     children: [
-                      // Back + title row
+                      // Title row
                       Row(
                         children: [
-                          GestureDetector(
-                            onTap: () => Navigator.pop(context),
-                            child: Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                shape: BoxShape.circle,
+                          if (canPop)
+                            GestureDetector(
+                              onTap: () => Navigator.pop(context),
+                              child: Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: Colors.white
+                                      .withValues(alpha: 0.2),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                    Icons.arrow_back_rounded,
+                                    size: 18,
+                                    color: Colors.white),
                               ),
-                              child: const Icon(Icons.arrow_back_rounded,
-                                  size: 20, color: Colors.white),
-                            ),
-                          ),
+                            )
+                          else
+                            const SizedBox(width: 36),
                           const Spacer(),
-                          const Text(
-                            'Profile',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
+                          const Text('Profile',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              )),
                           const Spacer(),
                           GestureDetector(
                             onTap: () {},
                             child: Container(
-                              width: 40,
-                              height: 40,
+                              width: 36,
+                              height: 36,
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
+                                color: Colors.white
+                                    .withValues(alpha: 0.2),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(Icons.edit_outlined,
-                                  size: 18, color: Colors.white),
+                                  size: 16, color: Colors.white),
                             ),
                           ),
                         ],
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Avatar
-                      Stack(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(40),
-                            child: Image.network(
-                              'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg'
-                              '?auto=compress&cs=tinysrgb&w=200',
-                              width: 80,
-                              height: 80,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, _) => Container(
-                                width: 80,
-                                height: 80,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.3),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(Icons.person,
-                                    color: Colors.white, size: 40),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: Container(
-                              width: 24,
-                              height: 24,
-                              decoration: const BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(Icons.camera_alt_rounded,
-                                  size: 14, color: Color(0xFF568BC6)),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-
-                      const Text(
-                        'Sarah Johnson',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'sarah.johnson@email.com',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.white.withValues(alpha: 0.8),
-                        ),
                       ),
                       const SizedBox(height: 20),
 
-                      // Stats row
+                      // Avatar — clipped to a perfect circle
+                      ClipOval(
+                        child: Image.network(
+                          'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg'
+                          '?auto=compress&cs=tinysrgb&w=200',
+                          width: 68,
+                          height: 68,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            width: 68,
+                            height: 68,
+                            color: Colors.white.withValues(alpha: 0.3),
+                            child: const Icon(Icons.person,
+                                color: Colors.white, size: 34),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      const Text('Sarah Johnson',
+                          style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white)),
+                      const SizedBox(height: 2),
+                      Text('sarah.johnson@email.com',
+                          style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white
+                                  .withValues(alpha: 0.8))),
+                      const SizedBox(height: 18),
+
+                      // Stats
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        mainAxisAlignment:
+                            MainAxisAlignment.spaceEvenly,
                         children: [
-                          _Stat(label: 'Orders', value: '12'),
+                          _StatChip(label: 'Orders', value: '12'),
                           _StatDivider(),
-                          _Stat(label: 'Wishlist', value: '8'),
+                          _StatChip(label: 'Wishlist', value: '8'),
                           _StatDivider(),
-                          _Stat(label: 'Reviews', value: '5'),
+                          _StatChip(label: 'Reviews', value: '5'),
                         ],
                       ),
                     ],
@@ -147,106 +122,98 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
 
-            // ── Menu items ───────────────────────────
+            // ── Menu ──────────────────────────────────
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Account',
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF8A929E),
-                          letterSpacing: 0.5)),
+                  const _Label('Account'),
                   const SizedBox(height: 10),
                   _MenuGroup(items: [
                     _MenuItem(
                       icon: Icons.person_outline_rounded,
-                      iconColor: const Color(0xFF568BC6),
-                      iconBg: const Color(0xFFE6F0FB),
+                      iconColor: AppColors.primary,
+                      iconBg: AppColors.primaryLight,
                       label: 'Personal Info',
                       onTap: () {},
                     ),
                     _MenuItem(
                       icon: Icons.location_on_outlined,
-                      iconColor: const Color(0xFFFF6B6B),
-                      iconBg: const Color(0xFFFFEEEE),
+                      iconColor: AppColors.error,
+                      iconBg: const Color(0xFFFFE4E6),
                       label: 'Delivery Address',
                       onTap: () {},
                     ),
                     _MenuItem(
                       icon: Icons.credit_card_outlined,
-                      iconColor: const Color(0xFF34C99B),
-                      iconBg: const Color(0xFFE6FAF4),
+                      iconColor: AppColors.success,
+                      iconBg: const Color(0xFFD1FAE5),
                       label: 'Payment Methods',
                       onTap: () {},
                     ),
                   ]),
 
                   const SizedBox(height: 20),
-                  const Text('Preferences',
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF8A929E),
-                          letterSpacing: 0.5)),
+                  const _Label('Preferences'),
                   const SizedBox(height: 10),
                   _MenuGroup(items: [
                     _MenuItem(
                       icon: Icons.notifications_none_rounded,
-                      iconColor: const Color(0xFFFFC107),
-                      iconBg: const Color(0xFFFFF8E6),
+                      iconColor: AppColors.warning,
+                      iconBg: const Color(0xFFFFF3CD),
                       label: 'Notifications',
                       onTap: () {},
                     ),
                     _MenuItem(
                       icon: Icons.lock_outline_rounded,
-                      iconColor: const Color(0xFF9B6FD4),
-                      iconBg: const Color(0xFFF2EEFF),
+                      iconColor: const Color(0xFF7C3AED),
+                      iconBg: AppColors.catNursery,
                       label: 'Privacy & Security',
                       onTap: () {},
                     ),
                     _MenuItem(
                       icon: Icons.help_outline_rounded,
-                      iconColor: const Color(0xFF568BC6),
-                      iconBg: const Color(0xFFE6F0FB),
+                      iconColor: AppColors.primary,
+                      iconBg: AppColors.primaryLight,
                       label: 'Help & Support',
                       onTap: () {},
                     ),
                   ]),
 
                   const SizedBox(height: 20),
-
                   // Sign out
                   GestureDetector(
                     onTap: () => Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (_) => const AuthScreen()),
+                      MaterialPageRoute(
+                          builder: (_) => const AuthScreen()),
                     ),
                     child: Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding:
+                          const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFEEEE),
-                        borderRadius: BorderRadius.circular(16),
+                        color: const Color(0xFFFFE4E6),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                            color: const Color(0xFFFECACA)),
                       ),
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(Icons.logout_rounded,
-                              color: Color(0xFFFF6B6B), size: 20),
-                          SizedBox(width: 10),
+                              color: AppColors.error, size: 18),
+                          SizedBox(width: 8),
                           Text('Sign Out',
                               style: TextStyle(
-                                  fontSize: 15,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFFFF6B6B))),
+                                  color: AppColors.error)),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 32),
                 ],
               ),
             ),
@@ -257,10 +224,12 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-class _Stat extends StatelessWidget {
+// ── Profile sub-widgets ───────────────────────────────────────────────────────
+
+class _StatChip extends StatelessWidget {
   final String label;
   final String value;
-  const _Stat({required this.label, required this.value});
+  const _StatChip({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -268,13 +237,13 @@ class _Stat extends StatelessWidget {
       children: [
         Text(value,
             style: const TextStyle(
-                fontSize: 20,
+                fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: Colors.white)),
         const SizedBox(height: 2),
         Text(label,
             style: TextStyle(
-                fontSize: 12,
+                fontSize: 11,
                 color: Colors.white.withValues(alpha: 0.75))),
       ],
     );
@@ -285,10 +254,25 @@ class _StatDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 1,
-      height: 36,
-      color: Colors.white.withValues(alpha: 0.2),
-    );
+        width: 1,
+        height: 30,
+        color: Colors.white.withValues(alpha: 0.2));
+  }
+}
+
+class _Label extends StatelessWidget {
+  final String text;
+  const _Label(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(text,
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: AppColors.secondaryText,
+          letterSpacing: 0.6,
+        ));
   }
 }
 
@@ -300,15 +284,9 @@ class _MenuGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: List.generate(items.length, (i) {
@@ -317,7 +295,7 @@ class _MenuGroup extends StatelessWidget {
               items[i],
               if (i < items.length - 1)
                 const Divider(
-                    height: 1, indent: 60, color: Color(0xFFF4F6FA)),
+                    height: 1, indent: 54, color: AppColors.divider),
             ],
           );
         }),
@@ -347,15 +325,15 @@ class _MenuItem extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
             Container(
-              width: 38,
-              height: 38,
+              width: 34,
+              height: 34,
               decoration: BoxDecoration(
                   color: iconBg, shape: BoxShape.circle),
-              child: Icon(icon, color: iconColor, size: 19),
+              child: Icon(icon, color: iconColor, size: 17),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -363,14 +341,13 @@ class _MenuItem extends StatelessWidget {
                   style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF1A1D1F))),
+                      color: AppColors.text)),
             ),
             const Icon(Icons.chevron_right_rounded,
-                size: 20, color: Color(0xFFB8BFC8)),
+                size: 18, color: AppColors.hintText),
           ],
         ),
       ),
     );
   }
 }
-

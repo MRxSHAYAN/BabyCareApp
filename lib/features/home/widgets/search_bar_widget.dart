@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:babycare/app/theme/app_colors.dart';
 
 class SearchBarWidget extends StatelessWidget {
   const SearchBarWidget({super.key});
@@ -6,28 +7,22 @@ class SearchBarWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      height: 50,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: const Row(
         children: [
-          Icon(Icons.search_rounded, color: Color(0xFF8A929E), size: 22),
+          Icon(Icons.search_rounded, color: AppColors.hintText, size: 20),
           SizedBox(width: 10),
           Expanded(
             child: TextField(
               decoration: InputDecoration(
-                hintText: 'Search products...',
-                hintStyle: TextStyle(color: Color(0xFFB8BFC8), fontSize: 14),
+                hintText: 'Search baby products...',
+                hintStyle: TextStyle(color: AppColors.hintText, fontSize: 14),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
@@ -39,4 +34,3 @@ class SearchBarWidget extends StatelessWidget {
     );
   }
 }
-

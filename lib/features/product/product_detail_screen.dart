@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:babycare/app/theme/app_colors.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final String name;
@@ -21,356 +23,470 @@ class ProductDetailScreen extends StatefulWidget {
 }
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
-  int _size = 0;
-  int _variant = 0;
+  int _sizeIndex = 0;
+  int _variantIndex = 0;
   int _qty = 1;
   bool _wishlisted = false;
 
-  final sizes = ['100 ml', '200 ml', '300 ml'];
+  final sizes    = ['100 ml', '200 ml', '300 ml'];
   final variants = ['Regular', 'Sensitive', 'Organic'];
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Column(
-        children: [
-          // ── Image hero ───────────────────────────
-          Stack(
-            children: [
-              Container(
-                height: 340,
-                width: double.infinity,
-                color: widget.tint,
-                child: Image.network(
-                  widget.imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, _) => Center(
-                    child: Icon(Icons.inventory_2_outlined,
-                        size: 80, color: widget.tint),
-                  ),
-                ),
-              ),
-              // Gradient fade at bottom
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                height: 100,
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [
-                        Colors.white,
-                        Colors.white.withValues(alpha: 0),
-                      ],
+    // Keep status bar icons dark over the light image area.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: Column(
+          children: [
+            // ── Scrollable content ─────────────────
+            Expanded(
+              child: CustomScrollView(
+                physics: const BouncingScrollPhysics(),
+                slivers: [
+                  // Product image as a collapsible sliver header
+                  SliverAppBar(
+                    expandedHeight: 320,
+                    pinned: true,
+                    backgroundColor: widget.tint,
+                    elevation: 0,
+                    leading: Padding(
+                      padding: const EdgeInsets.only(left: 12),
+                      child: _CircleBtn(
+                        icon: Icons.arrow_back_rounded,
+                        onTap: () => Navigator.pop(context),
+                      ),
                     ),
-                  ),
-                ),
-              ),
-              // Back
-              Positioned(
-                top: 52,
-                left: 20,
-                child: GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: _FloatBtn(icon: Icons.arrow_back_rounded),
-                ),
-              ),
-              // Wishlist
-              Positioned(
-                top: 52,
-                right: 20,
-                child: GestureDetector(
-                  onTap: () => setState(() => _wishlisted = !_wishlisted),
-                  child: _FloatBtn(
-                    icon: _wishlisted
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    iconColor: _wishlisted
-                        ? Colors.redAccent
-                        : const Color(0xFF8A929E),
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          // ── Info ─────────────────────────────────
-          Expanded(
-            child: Container(
-              decoration: const BoxDecoration(
-                color: Color(0xFFF4F6FA),
-              ),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Brand + stars
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE6F0FB),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(widget.brand,
-                              style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF568BC6))),
+                    actions: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: 12),
+                        child: _CircleBtn(
+                          icon: _wishlisted
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          iconColor: _wishlisted
+                              ? AppColors.error
+                              : AppColors.text,
+                          onTap: () =>
+                              setState(() => _wishlisted = !_wishlisted),
                         ),
-                        Row(
-                          children: [
-                            ...List.generate(5, (i) => const Icon(
-                                Icons.star_rounded,
-                                size: 15,
-                                color: Color(0xFFFFC107))),
-                            const SizedBox(width: 6),
-                            const Text('4.8 (240)',
-                                style: TextStyle(
-                                    fontSize: 12,
-                                    color: Color(0xFF8A929E))),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Name + price
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(widget.name,
-                              style: const TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF1A1D1F),
-                                  letterSpacing: -0.5)),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(widget.price,
-                            style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF568BC6))),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Size
-                    const Text('Size',
-                        style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF1A1D1F))),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: List.generate(sizes.length, (i) {
-                        final active = i == _size;
-                        return GestureDetector(
-                          onTap: () => setState(() => _size = i),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
-                            margin: const EdgeInsets.only(right: 10),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 11),
-                            decoration: BoxDecoration(
-                              color: active
-                                  ? const Color(0xFF568BC6)
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: active
-                                  ? [
-                                      BoxShadow(
-                                        color: const Color(0xFF568BC6)
-                                            .withValues(alpha: 0.3),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 4),
-                                      )
-                                    ]
-                                  : [],
+                      ),
+                    ],
+                    flexibleSpace: FlexibleSpaceBar(
+                      collapseMode: CollapseMode.pin,
+                      background: Container(
+                        color: widget.tint,
+                        child: Image.network(
+                          widget.imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Center(
+                            child: Icon(
+                              Icons.inventory_2_outlined,
+                              size: 80,
+                              color: widget.tint.withValues(alpha: 0.4),
                             ),
-                            child: Text(sizes[i],
-                                style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: active
-                                        ? Colors.white
-                                        : const Color(0xFF1A1D1F))),
                           ),
-                        );
-                      }),
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 20),
+                  ),
 
-                    // Variant
-                    const Text('Variant',
-                        style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF1A1D1F))),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: List.generate(variants.length, (i) {
-                        final active = i == _variant;
-                        return GestureDetector(
-                          onTap: () => setState(() => _variant = i),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
-                            margin: const EdgeInsets.only(right: 10),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 11),
-                            decoration: BoxDecoration(
-                              color: active
-                                  ? const Color(0xFF568BC6)
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: active
-                                  ? [
-                                      BoxShadow(
-                                        color: const Color(0xFF568BC6)
-                                            .withValues(alpha: 0.3),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 4),
-                                      )
-                                    ]
-                                  : [],
-                            ),
-                            child: Text(variants[i],
-                                style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: active
-                                        ? Colors.white
-                                        : const Color(0xFF1A1D1F))),
-                          ),
-                        );
-                      }),
-                    ),
-                    const SizedBox(height: 20),
+                  // All the product information below the image
+                  SliverToBoxAdapter(
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        color: AppColors.background,
+                        borderRadius:
+                            BorderRadius.vertical(top: Radius.circular(24)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 20),
 
-                    // Description
-                    const Text('Description',
-                        style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF1A1D1F))),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Gentle and nourishing formula designed to keep delicate skin soft, smooth, and hydrated all day. Enriched with natural ingredients and free from harmful chemicals. Pediatrician tested and approved for daily use.',
-                      style: TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF8A929E),
-                          height: 1.65),
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Qty + Add to cart
-                    Row(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.05),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              _QtyBtn(
-                                icon: Icons.remove,
-                                onTap: () {
-                                  if (_qty > 1) setState(() => _qty--);
-                                },
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 14),
-                                child: Text('$_qty',
+                          // ── Brand + rating ─────────────────
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20),
+                            child: Row(
+                              mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                              children: [
+                                // Brand chip
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryLight,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    widget.brand,
                                     style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF1A1D1F))),
-                              ),
-                              _QtyBtn(
-                                icon: Icons.add,
-                                onTap: () => setState(() => _qty++),
-                              ),
-                            ],
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
+
+                                // Stars + count
+                                Row(
+                                  children: [
+                                    ...List.generate(
+                                      5,
+                                      (_) => const Icon(Icons.star_rounded,
+                                          size: 15, color: AppColors.rating),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    const Text(
+                                      '4.8  (240 reviews)',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.secondaryText,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: SizedBox(
-                            height: 54,
-                            child: ElevatedButton(
-                              onPressed: () {},
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF568BC6),
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shadowColor: const Color(0xFF568BC6)
-                                    .withValues(alpha: 0.4),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16)),
+
+                          const SizedBox(height: 12),
+
+                          // ── Name + price ───────────────────
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    widget.name,
+                                    style: const TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.text,
+                                      letterSpacing: -0.4,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Text(
+                                  widget.price,
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 20),
+                          const _Divider(),
+                          const SizedBox(height: 20),
+
+                          // ── Size ───────────────────────────
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20),
+                            child: Text(
+                              'Size',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.text,
                               ),
-                              child: const Text('Add to Cart',
-                                  style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700)),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20),
+                            child: Wrap(
+                              spacing: 10,
+                              runSpacing: 8,
+                              children: List.generate(sizes.length, (i) {
+                                final active = i == _sizeIndex;
+                                return GestureDetector(
+                                  onTap: () =>
+                                      setState(() => _sizeIndex = i),
+                                  child: AnimatedContainer(
+                                    duration:
+                                        const Duration(milliseconds: 150),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 20, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      color: active
+                                          ? AppColors.primary
+                                          : AppColors.surface,
+                                      borderRadius:
+                                          BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: active
+                                            ? AppColors.primary
+                                            : AppColors.border,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      sizes[i],
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: active
+                                            ? AppColors.surface
+                                            : AppColors.text,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }),
+                            ),
+                          ),
+
+                          const SizedBox(height: 20),
+
+                          // ── Variant ────────────────────────
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20),
+                            child: Text(
+                              'Variant',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.text,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20),
+                            child: Wrap(
+                              spacing: 10,
+                              runSpacing: 8,
+                              children:
+                                  List.generate(variants.length, (i) {
+                                final active = i == _variantIndex;
+                                return GestureDetector(
+                                  onTap: () =>
+                                      setState(() => _variantIndex = i),
+                                  child: AnimatedContainer(
+                                    duration:
+                                        const Duration(milliseconds: 150),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 20, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      color: active
+                                          ? AppColors.primary
+                                          : AppColors.surface,
+                                      borderRadius:
+                                          BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: active
+                                            ? AppColors.primary
+                                            : AppColors.border,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      variants[i],
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: active
+                                            ? AppColors.surface
+                                            : AppColors.text,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }),
+                            ),
+                          ),
+
+                          const SizedBox(height: 20),
+                          const _Divider(),
+                          const SizedBox(height: 20),
+
+                          // ── Description ────────────────────
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20),
+                            child: Text(
+                              'About this product',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.text,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20),
+                            child: Text(
+                              'Gentle and nourishing formula designed to keep delicate skin soft, smooth, and hydrated all day. Enriched with natural ingredients and free from harmful chemicals. Pediatrician tested and approved for daily use on newborns and infants.',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColors.secondaryText,
+                                height: 1.7,
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 20),
+                          const _Divider(),
+                          const SizedBox(height: 20),
+
+                          // ── Highlights ─────────────────────
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20),
+                            child: Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: const [
+                                _Highlight(
+                                    icon: Icons.verified_outlined,
+                                    label: 'Pediatrician approved'),
+                                _Highlight(
+                                    icon: Icons.eco_outlined,
+                                    label: 'Natural ingredients'),
+                                _Highlight(
+                                    icon: Icons.local_shipping_outlined,
+                                    label: 'Free delivery'),
+                                _Highlight(
+                                    icon: Icons.autorenew_rounded,
+                                    label: 'Easy returns'),
+                              ],
+                            ),
+                          ),
+
+                          // Space so last content clears the bottom bar
+                          const SizedBox(height: 32),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // ── Pinned bottom action bar ───────────
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                border: Border(top: BorderSide(color: AppColors.border)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Row(
+                  children: [
+                    // Quantity selector
+                    Container(
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: AppColors.background,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _QtyBtn(
+                            icon: Icons.remove,
+                            onTap: () {
+                              if (_qty > 1) setState(() => _qty--);
+                            },
+                          ),
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 16),
+                            child: Text(
+                              '$_qty',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.text,
+                              ),
+                            ),
+                          ),
+                          _QtyBtn(
+                            icon: Icons.add,
+                            onTap: () => setState(() => _qty++),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(width: 14),
+
+                    // Add to cart button
+                    Expanded(
+                      child: SizedBox(
+                        height: 50,
+                        child: ElevatedButton.icon(
+                          onPressed: () {},
+                          icon: const Icon(Icons.shopping_bag_outlined,
+                              size: 18),
+                          label: const Text(
+                            'Add to Cart',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.surface,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
                             ),
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _FloatBtn extends StatelessWidget {
+// ── Small reusable widgets ────────────────────────────────────────────────────
+
+class _CircleBtn extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
-  const _FloatBtn({
+  final VoidCallback onTap;
+  const _CircleBtn({
     required this.icon,
-    this.iconColor = const Color(0xFF1A1D1F),
+    required this.onTap,
+    this.iconColor = AppColors.text,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: AppColors.surface.withValues(alpha: 0.92),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 18, color: iconColor),
       ),
-      child: Icon(icon, size: 20, color: iconColor),
     );
   }
 }
@@ -384,13 +500,58 @@ class _QtyBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: SizedBox(
         width: 46,
-        height: 46,
-        alignment: Alignment.center,
-        child: Icon(icon, size: 18, color: const Color(0xFF1A1D1F)),
+        height: 50,
+        child: Icon(icon, size: 16, color: AppColors.text),
       ),
     );
   }
 }
 
+class _Divider extends StatelessWidget {
+  const _Divider();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Divider(
+      height: 1,
+      indent: 20,
+      endIndent: 20,
+      color: AppColors.border,
+    );
+  }
+}
+
+class _Highlight extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  const _Highlight({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: AppColors.primary),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: AppColors.text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

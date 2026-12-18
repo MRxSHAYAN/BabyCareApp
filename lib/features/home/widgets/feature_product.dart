@@ -1,42 +1,49 @@
 import 'package:flutter/material.dart';
+import 'package:babycare/app/theme/app_colors.dart';
 
 class _Banner {
-  final String title;
-  final String badge;
+  final String tag;
+  final String headline;
+  final String sub;
   final String imageUrl;
-  final List<Color> colors;
+  final Color bg;
+
   const _Banner({
-    required this.title,
-    required this.badge,
+    required this.tag,
+    required this.headline,
+    required this.sub,
     required this.imageUrl,
-    required this.colors,
+    required this.bg,
   });
 }
 
 const _banners = [
   _Banner(
-    title: "Johnson's Baby\nNourishing\nLotion",
-    badge: '10% OFF',
+    tag: '10% OFF',
+    headline: 'Little Wonders,\nBigger Adventures.',
+    sub: "Johnson's Nourishing Lotion",
     imageUrl:
         'https://images.pexels.com/photos/3737589/pexels-photo-3737589.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    colors: [Color(0xFF1A5DA8), Color(0xFF4B9EF9)],
+        '?auto=compress&cs=tinysrgb&w=600',
+    bg: Color(0xFF2563EB),
   ),
   _Banner(
-    title: "Mustela Baby\nGentle\nShampoo",
-    badge: '15% OFF',
+    tag: '15% OFF',
+    headline: 'Gentle Care,\nEvery Single Day.',
+    sub: 'Mustela Gentle Shampoo',
     imageUrl:
         'https://images.pexels.com/photos/4465124/pexels-photo-4465124.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    colors: [Color(0xFF5B2D8E), Color(0xFF9B6FD4)],
+        '?auto=compress&cs=tinysrgb&w=600',
+    bg: Color(0xFF4F46E5),
   ),
   _Banner(
-    title: "Pampers\nSoft\nDiapers",
-    badge: 'NEW',
+    tag: 'NEW IN',
+    headline: 'Born for\nSoft Comfort.',
+    sub: 'Pampers Sensitive Collection',
     imageUrl:
         'https://images.pexels.com/photos/3662667/pexels-photo-3662667.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    colors: [Color(0xFF0E7C5A), Color(0xFF34C99B)],
+        '?auto=compress&cs=tinysrgb&w=600',
+    bg: Color(0xFF0369A1),
   ),
 ];
 
@@ -62,7 +69,7 @@ class _FeatureProductState extends State<FeatureProduct> {
     return Column(
       children: [
         SizedBox(
-          height: 200,
+          height: 185,
           child: PageView.builder(
             controller: _controller,
             itemCount: _banners.length,
@@ -71,20 +78,18 @@ class _FeatureProductState extends State<FeatureProduct> {
           ),
         ),
         const SizedBox(height: 12),
-        // Dot indicators
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(_banners.length, (i) {
+            final active = i == _page;
             return AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: i == _page ? 20 : 7,
-              height: 7,
+              duration: const Duration(milliseconds: 220),
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: active ? 20 : 6,
+              height: 6,
               decoration: BoxDecoration(
-                color: i == _page
-                    ? const Color(0xFF568BC6)
-                    : const Color(0xFFB8D4F5),
-                borderRadius: BorderRadius.circular(4),
+                color: active ? AppColors.primary : AppColors.border,
+                borderRadius: BorderRadius.circular(3),
               ),
             );
           }),
@@ -101,140 +106,107 @@ class _BannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 2),
+      margin: const EdgeInsets.symmetric(horizontal: 1),
       clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: banner.colors,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: banner.colors[0].withValues(alpha: 0.38),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        color: banner.bg,
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: Stack(
-        fit: StackFit.expand,
+      child: Row(
         children: [
-          // Decorative circles
-          Positioned(
-            top: -40,
-            right: -40,
-            child: Container(
-              width: 180,
-              height: 180,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.07),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -50,
-            left: -20,
-            child: Container(
-              width: 150,
-              height: 150,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.05),
-              ),
-            ),
-          ),
-
-          // Content
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 18, 14, 18),
-            child: Row(
-              children: [
-                // Left text
-                Expanded(
-                  flex: 5,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.22),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          banner.badge,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        banner.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          height: 1.3,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                      SizedBox(
-                        height: 40,
-                        child: ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: banner.colors[0],
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 20),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                          child: const Text(
-                            'Buy Now',
-                            style: TextStyle(
-                                fontSize: 13, fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-
-                // Right image
-                Expanded(
-                  flex: 4,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Image.network(
-                      banner.imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, _) => Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Icon(
-                          Icons.inventory_2_outlined,
-                          color: Colors.white54,
-                          size: 36,
-                        ),
+          // ── Left content ──────────────────────────
+          Expanded(
+            flex: 11,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 8, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Discount tag
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      banner.tag,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
                       ),
                     ),
                   ),
+                  const Spacer(),
+                  // Headline
+                  Text(
+                    banner.headline,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      height: 1.25,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    banner.sub,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.72),
+                      fontSize: 11,
+                    ),
+                  ),
+                  const Spacer(),
+                  // CTA
+                  SizedBox(
+                    height: 34,
+                    child: ElevatedButton(
+                      onPressed: () {},
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: banner.bg,
+                        elevation: 0,
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 16),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
+                        textStyle: const TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.w700),
+                      ),
+                      child: const Text('Shop Now'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // ── Right image ───────────────────────────
+          Expanded(
+            flex: 9,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 14, 14, 14),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.network(
+                  banner.imageUrl,
+                  fit: BoxFit.cover,
+                  height: double.infinity,
+                  errorBuilder: (_, __, ___) => Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(Icons.inventory_2_outlined,
+                        color: Colors.white38, size: 36),
+                  ),
                 ),
-              ],
+              ),
             ),
           ),
         ],
@@ -242,4 +214,3 @@ class _BannerCard extends StatelessWidget {
     );
   }
 }
-

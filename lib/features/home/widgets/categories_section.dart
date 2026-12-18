@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:babycare/app/theme/app_colors.dart';
 
-// Each category just needs a label and an icon
 class _Cat {
   final String label;
   final IconData icon;
-  const _Cat(this.label, this.icon);
+  final Color bg;
+  final Color fg;
+  const _Cat(this.label, this.icon, this.bg, this.fg);
 }
 
 const _cats = [
-  _Cat('Baby Care',  Icons.child_care_rounded),
-  _Cat('Skin Care',  Icons.spa_outlined),
-  _Cat('Nutrition',  Icons.local_dining_outlined),
-  _Cat('Bath Time',  Icons.bathtub_outlined),
-  _Cat('Diapers',    Icons.baby_changing_station_outlined),
+  _Cat('Clothing',  Icons.checkroom_outlined,  AppColors.catClothing, AppColors.primaryDark),
+  _Cat('Feeding',   Icons.local_cafe_outlined,  AppColors.catFeeding,  Color(0xFF059669)),
+  _Cat('Toys',      Icons.toys_outlined,        AppColors.catToys,     Color(0xFFD97706)),
+  _Cat('Baby Care', Icons.child_care_outlined,  AppColors.catCare,     Color(0xFFE11D48)),
+  _Cat('Nursery',   Icons.bed_outlined,         AppColors.catNursery,  Color(0xFF7C3AED)),
+  _Cat('Baby Gear', Icons.stroller_outlined,    AppColors.catGear,     Color(0xFF0369A1)),
 ];
 
 class CategoriesSection extends StatefulWidget {
@@ -27,54 +30,54 @@ class _CategoriesSectionState extends State<CategoriesSection> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: List.generate(_cats.length, (i) {
+    return SizedBox(
+      height: 88,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _cats.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 14),
+        itemBuilder: (_, i) {
           final active = i == _selected;
+          final c = _cats[i];
           return GestureDetector(
             onTap: () => setState(() => _selected = i),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              margin: EdgeInsets.only(right: i < _cats.length - 1 ? 10 : 0),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: active ? const Color(0xFF568BC6) : Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                boxShadow: [
-                  BoxShadow(
-                    color: active
-                        ? const Color(0xFF568BC6).withValues(alpha: 0.25)
-                        : Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    _cats[i].icon,
-                    size: 18,
-                    color: active ? Colors.white : const Color(0xFF568BC6),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    _cats[i].label,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: active ? Colors.white : const Color(0xFF1A1D1F),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: active ? AppColors.primary : c.bg,
+                    // Always supply a border so AnimatedContainer can interpolate.
+                    border: Border.all(
+                      color: active ? Colors.transparent : AppColors.border,
+                      width: 1,
                     ),
                   ),
-                ],
-              ),
+                  child: Icon(
+                    c.icon,
+                    size: 22,
+                    color: active ? AppColors.surface : c.fg,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 200),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    color: active ? AppColors.primary : AppColors.secondaryText,
+                  ),
+                  child: Text(c.label),
+                ),
+              ],
             ),
           );
-        }),
+        },
       ),
     );
   }
 }
-

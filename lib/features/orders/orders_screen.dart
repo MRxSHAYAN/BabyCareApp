@@ -1,68 +1,92 @@
 import 'package:flutter/material.dart';
+import 'package:babycare/app/theme/app_colors.dart';
+
+class _Order {
+  final String id;
+  final String date;
+  final int itemCount;
+  final String total;
+  final String status;
+  final Color statusColor;
+  final IconData statusIcon;
+  const _Order({
+    required this.id,
+    required this.date,
+    required this.itemCount,
+    required this.total,
+    required this.status,
+    required this.statusColor,
+    required this.statusIcon,
+  });
+}
+
+const _orders = [
+  _Order(
+    id: '#TBH-10234',
+    date: 'Jul 12, 2025',
+    itemCount: 3,
+    total: 'PKR 4,100',
+    status: 'Delivered',
+    statusColor: AppColors.success,
+    statusIcon: Icons.check_circle_rounded,
+  ),
+  _Order(
+    id: '#TBH-10198',
+    date: 'Jul 5, 2025',
+    itemCount: 2,
+    total: 'PKR 2,700',
+    status: 'On the way',
+    statusColor: AppColors.primary,
+    statusIcon: Icons.local_shipping_rounded,
+  ),
+  _Order(
+    id: '#TBH-10155',
+    date: 'Jun 28, 2025',
+    itemCount: 5,
+    total: 'PKR 6,850',
+    status: 'Delivered',
+    statusColor: AppColors.success,
+    statusIcon: Icons.check_circle_rounded,
+  ),
+  _Order(
+    id: '#TBH-10120',
+    date: 'Jun 14, 2025',
+    itemCount: 1,
+    total: 'PKR 1,200',
+    status: 'Cancelled',
+    statusColor: AppColors.error,
+    statusIcon: Icons.cancel_rounded,
+  ),
+];
 
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
 
-  static const _orders = [
-    _Order(
-      id: '#BC-10234',
-      date: 'Jul 12, 2025',
-      items: 3,
-      total: '\$41.00',
-      status: 'Delivered',
-      statusColor: Color(0xFF34C99B),
-    ),
-    _Order(
-      id: '#BC-10198',
-      date: 'Jul 5, 2025',
-      items: 2,
-      total: '\$27.00',
-      status: 'On the way',
-      statusColor: Color(0xFF568BC6),
-    ),
-    _Order(
-      id: '#BC-10155',
-      date: 'Jun 28, 2025',
-      items: 5,
-      total: '\$68.50',
-      status: 'Delivered',
-      statusColor: Color(0xFF34C99B),
-    ),
-    _Order(
-      id: '#BC-10120',
-      date: 'Jun 14, 2025',
-      items: 1,
-      total: '\$12.00',
-      status: 'Cancelled',
-      statusColor: Color(0xFFFF6B6B),
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FA),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Padding(
-              padding: EdgeInsets.fromLTRB(20, 20, 20, 16),
+              padding: EdgeInsets.fromLTRB(20, 18, 20, 16),
               child: Text(
                 'My Orders',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF1A1D1F),
-                  letterSpacing: -0.4,
+                  color: AppColors.text,
+                  letterSpacing: -0.5,
                 ),
               ),
             ),
             Expanded(
               child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                 itemCount: _orders.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                separatorBuilder: (_, __) => const SizedBox(height: 10),
                 itemBuilder: (_, i) => _OrderCard(order: _orders[i]),
               ),
             ),
@@ -73,118 +97,129 @@ class OrdersScreen extends StatelessWidget {
   }
 }
 
-class _Order {
-  final String id;
-  final String date;
-  final int items;
-  final String total;
-  final String status;
-  final Color statusColor;
-  const _Order({
-    required this.id,
-    required this.date,
-    required this.items,
-    required this.total,
-    required this.status,
-    required this.statusColor,
-  });
-}
-
 class _OrderCard extends StatelessWidget {
   final _Order order;
   const _OrderCard({required this.order});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {},
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(16),
           ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(order.id,
-                  style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A1D1F))),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: order.statusColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  order.status,
-                  style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: order.statusColor),
-                ),
+              // Top row: order ID + status badge
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      order.id,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: order.statusColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(order.statusIcon,
+                            size: 12, color: order.statusColor),
+                        const SizedBox(width: 5),
+                        Text(
+                          order.status,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: order.statusColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
+
+              const SizedBox(height: 12),
+              const Divider(height: 1, color: AppColors.divider),
+              const SizedBox(height: 12),
+
+              // Meta row: date · items · total
+              Row(
+                children: [
+                  const Icon(Icons.calendar_today_outlined,
+                      size: 13, color: AppColors.hintText),
+                  const SizedBox(width: 5),
+                  Text(
+                    order.date,
+                    style: const TextStyle(
+                        fontSize: 12, color: AppColors.secondaryText),
+                  ),
+                  const SizedBox(width: 16),
+                  const Icon(Icons.inventory_2_outlined,
+                      size: 13, color: AppColors.hintText),
+                  const SizedBox(width: 5),
+                  Text(
+                    '${order.itemCount} ${order.itemCount == 1 ? 'item' : 'items'}',
+                    style: const TextStyle(
+                        fontSize: 12, color: AppColors.secondaryText),
+                  ),
+                  const Spacer(),
+                  Text(
+                    order.total,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.text,
+                    ),
+                  ),
+                ],
+              ),
+
+              // Show "Track order" only for in-transit orders
+              if (order.status == 'On the way') ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 38,
+                  child: ElevatedButton.icon(
+                    onPressed: () {},
+                    icon: const Icon(Icons.location_on_outlined, size: 15),
+                    label: const Text('Track Order'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryLight,
+                      foregroundColor: AppColors.primary,
+                      elevation: 0,
+                      textStyle: const TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w600),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
-          const SizedBox(height: 12),
-          const Divider(color: Color(0xFFF0F2F5), height: 1),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              const Icon(Icons.calendar_today_outlined,
-                  size: 14, color: Color(0xFF8A929E)),
-              const SizedBox(width: 6),
-              Text(order.date,
-                  style: const TextStyle(
-                      fontSize: 13, color: Color(0xFF8A929E))),
-              const Spacer(),
-              const Icon(Icons.shopping_bag_outlined,
-                  size: 14, color: Color(0xFF8A929E)),
-              const SizedBox(width: 6),
-              Text('${order.items} items',
-                  style: const TextStyle(
-                      fontSize: 13, color: Color(0xFF8A929E))),
-              const Spacer(),
-              Text(order.total,
-                  style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A1D1F))),
-            ],
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            height: 42,
-            child: OutlinedButton(
-              onPressed: () {},
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0xFFE0E6ED), width: 1.5),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-              ),
-              child: const Text(
-                'View Details',
-                style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF1A1D1F)),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
-

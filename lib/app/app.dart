@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:babycare/app/theme/app_colors.dart';
 import 'package:babycare/features/splash/splash_screen.dart';
 
 class TheBabyCare extends StatelessWidget {
@@ -6,16 +8,22 @@ class TheBabyCare extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Keep the status bar transparent with dark icons globally.
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+    ));
+
     return MaterialApp(
-      title: 'BabyCare',
+      title: 'TheBabyHub',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        scaffoldBackgroundColor: const Color(0xFFF4F6FA),
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF568BC6)),
-        fontFamily: 'sans-serif',
+        scaffoldBackgroundColor: AppColors.background,
+        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
+        fontFamily: 'Roboto',
+        splashFactory: InkRipple.splashFactory,
       ),
       home: const SplashScreen(),
     );
   }
 }
-

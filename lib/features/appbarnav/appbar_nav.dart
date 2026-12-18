@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:babycare/app/theme/app_colors.dart';
 import 'package:babycare/features/notifications/notifications_screen.dart';
-import 'package:babycare/features/profile/profile_screen.dart';
 
 class AppbarNav extends StatelessWidget {
   const AppbarNav({super.key});
@@ -8,58 +8,75 @@ class AppbarNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
       child: Row(
         children: [
-          RichText(
-            text: const TextSpan(
-              style: TextStyle(
-                  fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.5),
-              children: [
-                TextSpan(
-                    text: 'Baby',
-                    style: TextStyle(color: Color(0xFF568BC6))),
-                TextSpan(
-                    text: 'Care',
-                    style: TextStyle(color: Color(0xFF1A1D1F))),
-              ],
+          // Logo — ClipOval clips the image itself into a circle
+          ClipOval(
+            child: Image.asset(
+              'assets/icons/logo.png',
+              width: 38,
+              height: 38,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Container(
+                width: 38,
+                height: 38,
+                color: AppColors.primaryLight,
+                child: const Icon(Icons.child_care_rounded,
+                    size: 20, color: AppColors.primary),
+              ),
             ),
-          ),
-          const Spacer(),
-
-          // Bell → Notifications
-          GestureDetector(
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const NotificationsScreen()),
-            ),
-            child: _CircleBtn(icon: Icons.notifications_none_rounded),
           ),
           const SizedBox(width: 10),
 
-          // Avatar → Profile
-          GestureDetector(
+          // Brand wordmark
+          RichText(
+            text: const TextSpan(
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.4,
+                fontFamily: 'Roboto',
+              ),
+              children: [
+                TextSpan(
+                    text: 'The', style: TextStyle(color: AppColors.text)),
+                TextSpan(
+                    text: 'Baby',
+                    style: TextStyle(color: AppColors.primary)),
+                TextSpan(
+                    text: 'Hub', style: TextStyle(color: AppColors.text)),
+              ],
+            ),
+          ),
+
+          const Spacer(),
+
+          // Notification bell
+          _IconBtn(
+            icon: Icons.notifications_none_rounded,
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const ProfileScreen()),
+              MaterialPageRoute(
+                  builder: (_) => const NotificationsScreen()),
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: Image.network(
-                'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg'
-                '?auto=compress&cs=tinysrgb&w=120',
-                width: 44,
-                height: 44,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, _) => Container(
-                  width: 44,
-                  height: 44,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFB8D4F5),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.person, color: Colors.white, size: 22),
-                ),
+          ),
+          const SizedBox(width: 10),
+
+          // User avatar
+          ClipOval(
+            child: Image.network(
+              'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg'
+              '?auto=compress&cs=tinysrgb&w=120',
+              width: 38,
+              height: 38,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Container(
+                width: 38,
+                height: 38,
+                color: AppColors.primaryLight,
+                child: const Icon(Icons.person,
+                    color: AppColors.primary, size: 20),
               ),
             ),
           ),
@@ -69,28 +86,25 @@ class AppbarNav extends StatelessWidget {
   }
 }
 
-class _CircleBtn extends StatelessWidget {
+class _IconBtn extends StatelessWidget {
   final IconData icon;
-  const _CircleBtn({required this.icon});
+  final VoidCallback onTap;
+  const _IconBtn({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.07),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Icon(icon, size: 19, color: AppColors.text),
       ),
-      child: Icon(icon, size: 21, color: const Color(0xFF1A1D1F)),
     );
   }
 }
-

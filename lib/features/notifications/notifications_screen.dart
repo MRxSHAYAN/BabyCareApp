@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:babycare/app/theme/app_colors.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
@@ -6,17 +7,17 @@ class NotificationsScreen extends StatelessWidget {
   static const _notifs = [
     _Notif(
       icon: Icons.local_shipping_outlined,
-      iconColor: Color(0xFF568BC6),
-      iconBg: Color(0xFFE6F0FB),
+      iconColor: AppColors.primary,
+      iconBg: AppColors.primaryLight,
       title: 'Order Shipped!',
-      body: 'Your order #BC-10198 is on the way. Expected delivery by tomorrow.',
+      body: 'Your order #TBH-10198 is on the way. Expected delivery by tomorrow.',
       time: '2 min ago',
       isNew: true,
     ),
     _Notif(
       icon: Icons.discount_outlined,
-      iconColor: Color(0xFFFF6B6B),
-      iconBg: Color(0xFFFFEEEE),
+      iconColor: Color(0xFFE11D48),
+      iconBg: Color(0xFFFFE4E6),
       title: '20% OFF Just for You',
       body: 'Use code BABY20 on your next purchase. Valid for 48 hours only!',
       time: '1 hour ago',
@@ -24,29 +25,20 @@ class NotificationsScreen extends StatelessWidget {
     ),
     _Notif(
       icon: Icons.check_circle_outline_rounded,
-      iconColor: Color(0xFF34C99B),
-      iconBg: Color(0xFFE6FAF4),
+      iconColor: AppColors.success,
+      iconBg: Color(0xFFD1FAE5),
       title: 'Order Delivered',
-      body: 'Your order #BC-10155 has been delivered. Hope you love it!',
+      body: 'Your order #TBH-10155 has been delivered. Hope you love it!',
       time: 'Yesterday',
       isNew: false,
     ),
     _Notif(
       icon: Icons.star_outline_rounded,
-      iconColor: Color(0xFFFFC107),
-      iconBg: Color(0xFFFFF8E6),
+      iconColor: AppColors.rating,
+      iconBg: Color(0xFFFFF3CD),
       title: 'Rate Your Purchase',
-      body: 'How was Johnson\'s Baby Soft Lotion? Leave a review and help others.',
+      body: "How was Johnson's Baby Soft Lotion? Leave a review and help others.",
       time: '2 days ago',
-      isNew: false,
-    ),
-    _Notif(
-      icon: Icons.inventory_2_outlined,
-      iconColor: Color(0xFF9B6FD4),
-      iconBg: Color(0xFFF2EEFF),
-      title: 'Back in Stock',
-      body: 'Mustela Gentle Baby Oil is back in stock. Grab yours before it\'s gone!',
-      time: '3 days ago',
       isNew: false,
     ),
   ];
@@ -54,67 +46,54 @@ class NotificationsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FA),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
-            // Header
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
               child: Row(
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
                     child: Container(
-                      width: 42,
-                      height: 42,
+                      width: 40,
+                      height: 40,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.06),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: const Icon(Icons.arrow_back_rounded,
-                          size: 20, color: Color(0xFF1A1D1F)),
+                          size: 18, color: AppColors.text),
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  const Text(
-                    'Notifications',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A1D1F),
-                      letterSpacing: -0.4,
-                    ),
-                  ),
+                  const SizedBox(width: 14),
+                  const Text('Notifications',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text,
+                        letterSpacing: -0.3,
+                      )),
                   const Spacer(),
                   GestureDetector(
                     onTap: () {},
-                    child: const Text(
-                      'Mark all read',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF568BC6),
-                      ),
-                    ),
+                    child: const Text('Mark all read',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                        )),
                   ),
                 ],
               ),
             ),
-
-            // List
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 itemCount: _notifs.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (_, __) => const SizedBox(height: 8),
                 itemBuilder: (_, i) => _NotifCard(n: _notifs[i]),
               ),
             ),
@@ -153,37 +132,25 @@ class _NotifCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: n.isNew
-            ? const Color(0xFFEEF4FB)
-            : Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: n.isNew
-            ? Border.all(color: const Color(0xFFB8D4F5), width: 1)
-            : null,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: n.isNew ? AppColors.primaryLight : AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: n.isNew
+              ? AppColors.primary.withValues(alpha: 0.2)
+              : AppColors.border,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Icon circle
           Container(
-            width: 46,
-            height: 46,
+            width: 42,
+            height: 42,
             decoration: BoxDecoration(
-              color: n.iconBg,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(n.icon, color: n.iconColor, size: 22),
+                color: n.iconBg, shape: BoxShape.circle),
+            child: Icon(n.icon, color: n.iconColor, size: 20),
           ),
-          const SizedBox(width: 14),
-
-          // Text
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,42 +158,37 @@ class _NotifCard extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        n.title,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: n.isNew ? FontWeight.w700 : FontWeight.w600,
-                          color: const Color(0xFF1A1D1F),
-                        ),
-                      ),
+                      child: Text(n.title,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: n.isNew
+                                ? FontWeight.w700
+                                : FontWeight.w600,
+                            color: AppColors.text,
+                          )),
                     ),
                     if (n.isNew)
                       Container(
-                        width: 8,
-                        height: 8,
+                        width: 7,
+                        height: 7,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF568BC6),
-                          shape: BoxShape.circle,
-                        ),
+                            color: AppColors.primary,
+                            shape: BoxShape.circle),
                       ),
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  n.body,
-                  style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF8A929E),
-                      height: 1.5),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  n.time,
-                  style: const TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFFB8BFC8),
-                      fontWeight: FontWeight.w500),
-                ),
+                Text(n.body,
+                    style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.secondaryText,
+                        height: 1.5)),
+                const SizedBox(height: 5),
+                Text(n.time,
+                    style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.hintText,
+                        fontWeight: FontWeight.w500)),
               ],
             ),
           ),
@@ -235,4 +197,3 @@ class _NotifCard extends StatelessWidget {
     );
   }
 }
-

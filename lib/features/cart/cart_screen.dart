@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:babycare/app/theme/app_colors.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -8,132 +9,127 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
-  final List<_CartItem> items = [
-    _CartItem(
+  final List<_Item> items = [
+    _Item(
       name: 'Baby Soft Lotion',
       brand: "JOHNSON'S",
-      price: 12.00,
+      price: 1200.0,
       qty: 2,
-      imageUrl: 'https://images.pexels.com/photos/3737589/pexels-photo-3737589.jpeg?auto=compress&cs=tinysrgb&w=200',
-      tint: const Color(0xFFDDEEFF),
+      imageUrl:
+          'https://images.pexels.com/photos/3737589/pexels-photo-3737589.jpeg'
+          '?auto=compress&cs=tinysrgb&w=200',
+      bg: AppColors.catClothing,
     ),
-    _CartItem(
+    _Item(
       name: 'Tear-Free Shampoo',
       brand: 'DOVE',
-      price: 15.00,
+      price: 1500.0,
       qty: 1,
-      imageUrl: 'https://images.pexels.com/photos/4465124/pexels-photo-4465124.jpeg?auto=compress&cs=tinysrgb&w=200',
-      tint: const Color(0xFFECE4FF),
+      imageUrl:
+          'https://images.pexels.com/photos/4465124/pexels-photo-4465124.jpeg'
+          '?auto=compress&cs=tinysrgb&w=200',
+      bg: AppColors.catNursery,
     ),
-    _CartItem(
+    _Item(
       name: 'Gentle Baby Oil',
       brand: 'MUSTELA',
-      price: 14.00,
+      price: 1400.0,
       qty: 1,
-      imageUrl: 'https://images.pexels.com/photos/6621462/pexels-photo-6621462.jpeg?auto=compress&cs=tinysrgb&w=200',
-      tint: const Color(0xFFD6F4E8),
+      imageUrl:
+          'https://images.pexels.com/photos/6621462/pexels-photo-6621462.jpeg'
+          '?auto=compress&cs=tinysrgb&w=200',
+      bg: AppColors.catToys,
     ),
   ];
 
-  double get total => items.fold(0, (sum, i) => sum + i.price * i.qty);
+  double get _total => items.fold(0, (s, i) => s + i.price * i.qty);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FA),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
             // Header
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
               child: Row(
                 children: [
-                  const Text(
-                    'My Cart',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A1D1F),
-                      letterSpacing: -0.4,
-                    ),
-                  ),
+                  const Text('My Cart',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text,
+                        letterSpacing: -0.4,
+                      )),
                   const Spacer(),
                   Container(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF568BC6),
+                      color: AppColors.primaryLight,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(
-                      '${items.length} items',
-                      style: const TextStyle(
-                          color: Colors.white,
+                    child: Text('${items.length} items',
+                        style: const TextStyle(
+                          color: AppColors.primary,
                           fontSize: 12,
-                          fontWeight: FontWeight.w600),
-                    ),
+                          fontWeight: FontWeight.w600,
+                        )),
                   ),
                 ],
               ),
             ),
 
-            // Items list
             Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                itemCount: items.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (_, i) => _CartCard(
-                  item: items[i],
-                  onRemove: () => setState(() => items.removeAt(i)),
-                  onIncrease: () => setState(() => items[i].qty++),
-                  onDecrease: () {
-                    if (items[i].qty > 1) setState(() => items[i].qty--);
-                  },
-                ),
-              ),
+              child: items.isEmpty
+                  ? const Center(
+                      child: Text('Your cart is empty',
+                          style: TextStyle(
+                              color: AppColors.secondaryText,
+                              fontSize: 15)))
+                  : ListView.separated(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: items.length,
+                      separatorBuilder: (_, __) =>
+                          const SizedBox(height: 10),
+                      itemBuilder: (_, i) => _CartCard(
+                        item: items[i],
+                        onRemove: () =>
+                            setState(() => items.removeAt(i)),
+                        onIncrease: () =>
+                            setState(() => items[i].qty++),
+                        onDecrease: () {
+                          if (items[i].qty > 1) {
+                            setState(() => items[i].qty--);
+                          }
+                        },
+                      ),
+                    ),
             ),
 
-            // Summary + Checkout
+            // Summary + checkout
             Container(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
               decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                color: AppColors.surface,
+                border: Border(top: BorderSide(color: AppColors.border)),
               ),
               child: Column(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('Subtotal',
-                          style: TextStyle(
-                              fontSize: 14, color: Color(0xFF8A929E))),
-                      Text('\$${total.toStringAsFixed(2)}',
-                          style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF1A1D1F))),
-                    ],
-                  ),
+                  _SummaryRow(
+                      label: 'Subtotal',
+                      value: 'PKR ${_total.toStringAsFixed(0)}'),
                   const SizedBox(height: 8),
-                  const Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Delivery',
-                          style: TextStyle(
-                              fontSize: 14, color: Color(0xFF8A929E))),
-                      Text('Free',
-                          style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF34C99B))),
-                    ],
-                  ),
+                  const _SummaryRow(
+                      label: 'Delivery',
+                      value: 'Free',
+                      valueColor: AppColors.success),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 14),
-                    child: Divider(color: Color(0xFFF0F2F5)),
+                    child: Divider(color: AppColors.divider, height: 1),
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -142,33 +138,31 @@ class _CartScreenState extends State<CartScreen> {
                           style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF1A1D1F))),
-                      Text('\$${total.toStringAsFixed(2)}',
+                              color: AppColors.text)),
+                      Text('PKR ${_total.toStringAsFixed(0)}',
                           style: const TextStyle(
-                              fontSize: 20,
+                              fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF568BC6))),
+                              color: AppColors.primary)),
                     ],
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
-                    height: 54,
+                    height: 50,
                     child: ElevatedButton(
                       onPressed: () {},
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF568BC6),
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.surface,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
+                            borderRadius: BorderRadius.circular(14)),
                       ),
-                      child: const Text(
-                        'Proceed to Checkout',
-                        style: TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w700),
-                      ),
+                      child: const Text('Proceed to Checkout',
+                          style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700)),
                     ),
                   ),
                 ],
@@ -181,30 +175,30 @@ class _CartScreenState extends State<CartScreen> {
   }
 }
 
-class _CartItem {
+// ── Data + sub-widgets ────────────────────────────────────────────────────────
+
+class _Item {
   final String name;
   final String brand;
   final double price;
   int qty;
   final String imageUrl;
-  final Color tint;
-
-  _CartItem({
+  final Color bg;
+  _Item({
     required this.name,
     required this.brand,
     required this.price,
     required this.qty,
     required this.imageUrl,
-    required this.tint,
+    required this.bg,
   });
 }
 
 class _CartCard extends StatelessWidget {
-  final _CartItem item;
+  final _Item item;
   final VoidCallback onRemove;
   final VoidCallback onIncrease;
   final VoidCallback onDecrease;
-
   const _CartCard({
     required this.item,
     required this.onRemove,
@@ -217,36 +211,32 @@ class _CartCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
-          // Image
+          // Product image
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
             child: Container(
-              width: 70,
-              height: 70,
-              color: item.tint,
+              width: 68,
+              height: 68,
+              color: item.bg,
               child: Image.network(
                 item.imageUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, _) =>
-                    Icon(Icons.inventory_2_outlined, color: item.tint, size: 28),
+                errorBuilder: (_, __, ___) => const Icon(
+                    Icons.inventory_2_outlined,
+                    color: AppColors.border,
+                    size: 26),
               ),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
 
-          // Info
+          // Name + qty controls
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -255,28 +245,30 @@ class _CartCard extends StatelessWidget {
                     style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF568BC6),
-                        letterSpacing: 0.5)),
+                        color: AppColors.primary,
+                        letterSpacing: 0.4)),
                 const SizedBox(height: 2),
                 Text(item.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF1A1D1F))),
+                        color: AppColors.text)),
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    // Qty control
-                    _SmallQtyBtn(icon: Icons.remove, onTap: onDecrease),
+                    _QtyBtn(icon: Icons.remove, onTap: onDecrease),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 10),
                       child: Text('${item.qty}',
                           style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF1A1D1F))),
+                              color: AppColors.text)),
                     ),
-                    _SmallQtyBtn(icon: Icons.add, onTap: onIncrease),
+                    _QtyBtn(icon: Icons.add, onTap: onIncrease),
                   ],
                 ),
               ],
@@ -290,15 +282,15 @@ class _CartCard extends StatelessWidget {
               GestureDetector(
                 onTap: onRemove,
                 child: const Icon(Icons.close_rounded,
-                    size: 18, color: Color(0xFF8A929E)),
+                    size: 18, color: AppColors.hintText),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 14),
               Text(
-                '\$${(item.price * item.qty).toStringAsFixed(2)}',
+                'PKR ${(item.price * item.qty).toStringAsFixed(0)}',
                 style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A1D1F)),
+                    color: AppColors.text),
               ),
             ],
           ),
@@ -308,10 +300,10 @@ class _CartCard extends StatelessWidget {
   }
 }
 
-class _SmallQtyBtn extends StatelessWidget {
+class _QtyBtn extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
-  const _SmallQtyBtn({required this.icon, required this.onTap});
+  const _QtyBtn({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -321,12 +313,37 @@ class _SmallQtyBtn extends StatelessWidget {
         width: 28,
         height: 28,
         decoration: BoxDecoration(
-          color: const Color(0xFFF4F6FA),
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AppColors.border),
         ),
-        child: Icon(icon, size: 14, color: const Color(0xFF1A1D1F)),
+        child: Icon(icon, size: 13, color: AppColors.text),
       ),
     );
   }
 }
 
+class _SummaryRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color? valueColor;
+  const _SummaryRow(
+      {required this.label, required this.value, this.valueColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label,
+            style: const TextStyle(
+                fontSize: 14, color: AppColors.secondaryText)),
+        Text(value,
+            style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: valueColor ?? AppColors.text)),
+      ],
+    );
+  }
+}
