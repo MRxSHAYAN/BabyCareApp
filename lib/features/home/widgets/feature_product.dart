@@ -25,7 +25,7 @@ const _banners = [
     imageUrl:
         'https://images.pexels.com/photos/3737589/pexels-photo-3737589.jpeg'
         '?auto=compress&cs=tinysrgb&w=600',
-    bg: Color(0xFF2563EB),
+    bg: AppColors.primary,         // brand blue
   ),
   _Banner(
     tag: '15% OFF',
@@ -34,7 +34,7 @@ const _banners = [
     imageUrl:
         'https://images.pexels.com/photos/4465124/pexels-photo-4465124.jpeg'
         '?auto=compress&cs=tinysrgb&w=600',
-    bg: Color(0xFF4F46E5),
+    bg: AppColors.primaryDark,     // deeper blue — still on-brand
   ),
   _Banner(
     tag: 'NEW IN',
@@ -43,7 +43,7 @@ const _banners = [
     imageUrl:
         'https://images.pexels.com/photos/3662667/pexels-photo-3662667.jpeg'
         '?auto=compress&cs=tinysrgb&w=600',
-    bg: Color(0xFF0369A1),
+    bg: Color(0xFF1E3A5F),         // dark navy — same family, clearly different
   ),
 ];
 

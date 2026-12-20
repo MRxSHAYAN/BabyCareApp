@@ -47,7 +47,7 @@ const _categories = [
     name: 'Baby Care',
     icon: Icons.child_care_outlined,
     bg: AppColors.catCare,
-    fg: Color(0xFFE11D48),
+    fg: AppColors.error,
     products: [
       _Product(
         name: 'Baby Diapers',
@@ -93,7 +93,7 @@ const _categories = [
     name: 'Feeding',
     icon: Icons.local_cafe_outlined,
     bg: AppColors.catFeeding,
-    fg: Color(0xFF059669),
+    fg: AppColors.success,
     products: [
       _Product(
         name: 'Feeding Bottle',
@@ -165,7 +165,7 @@ const _categories = [
     name: 'Toys',
     icon: Icons.toys_outlined,
     bg: AppColors.catToys,
-    fg: Color(0xFFD97706),
+    fg: AppColors.warning,
     products: [
       _Product(
         name: 'Soft Rattle Set',
@@ -192,7 +192,7 @@ const _categories = [
     name: 'Nursery',
     icon: Icons.bed_outlined,
     bg: AppColors.catNursery,
-    fg: Color(0xFF7C3AED),
+    fg: AppColors.primaryDark,
     products: [
       _Product(
         name: 'Cotton Swaddle',
@@ -219,7 +219,7 @@ const _categories = [
     name: 'Baby Gear',
     icon: Icons.stroller_outlined,
     bg: AppColors.catGear,
-    fg: Color(0xFF0369A1),
+    fg: AppColors.primary,
     products: [
       _Product(
         name: 'Lightweight Stroller',

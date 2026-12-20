@@ -16,8 +16,8 @@ class NotificationsScreen extends StatelessWidget {
     ),
     _Notif(
       icon: Icons.discount_outlined,
-      iconColor: Color(0xFFE11D48),
-      iconBg: Color(0xFFFFE4E6),
+      iconColor: AppColors.error,
+      iconBg: AppColors.errorLight,
       title: '20% OFF Just for You',
       body: 'Use code BABY20 on your next purchase. Valid for 48 hours only!',
       time: '1 hour ago',
@@ -26,7 +26,7 @@ class NotificationsScreen extends StatelessWidget {
     _Notif(
       icon: Icons.check_circle_outline_rounded,
       iconColor: AppColors.success,
-      iconBg: Color(0xFFD1FAE5),
+      iconBg: AppColors.successLight,
       title: 'Order Delivered',
       body: 'Your order #TBH-10155 has been delivered. Hope you love it!',
       time: 'Yesterday',
@@ -35,7 +35,7 @@ class NotificationsScreen extends StatelessWidget {
     _Notif(
       icon: Icons.star_outline_rounded,
       iconColor: AppColors.rating,
-      iconBg: Color(0xFFFFF3CD),
+      iconBg: AppColors.warningLight,
       title: 'Rate Your Purchase',
       body: "How was Johnson's Baby Soft Lotion? Leave a review and help others.",
       time: '2 days ago',
@@ -132,11 +132,11 @@ class _NotifCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: n.isNew ? AppColors.primaryLight : AppColors.surface,
+        color: n.isNew ? AppColors.notifNew : AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: n.isNew
-              ? AppColors.primary.withValues(alpha: 0.2)
+              ? AppColors.primary.withValues(alpha: 0.15)
               : AppColors.border,
         ),
       ),

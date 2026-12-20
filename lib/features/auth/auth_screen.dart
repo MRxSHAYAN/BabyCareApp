@@ -45,22 +45,18 @@ class _AuthScreenState extends State<AuthScreen>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Logo clipped to a perfect circle
+                  // App logo — error falls back to the app icon asset
                   ClipOval(
                     child: Image.asset(
                       'assets/icons/logo.png',
                       width: 84,
                       height: 84,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
+                      errorBuilder: (_, __, ___) => Image.asset(
+                        'assets/icons/app_icon.png',
                         width: 84,
                         height: 84,
-                        color: Colors.white.withValues(alpha: 0.2),
-                        child: const Icon(
-                          Icons.child_care_rounded,
-                          size: 42,
-                          color: Colors.white,
-                        ),
+                        fit: BoxFit.cover,
                       ),
                     ),
                   ),
@@ -79,7 +75,7 @@ class _AuthScreenState extends State<AuthScreen>
                             style: TextStyle(color: Colors.white)),
                         TextSpan(
                             text: 'Baby',
-                            style: TextStyle(color: Color(0xFFBDD8FF))),
+                            style: TextStyle(color: AppColors.primaryLight)),
                         TextSpan(
                             text: 'Hub',
                             style: TextStyle(color: Colors.white)),

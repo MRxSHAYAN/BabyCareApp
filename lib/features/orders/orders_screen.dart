@@ -1,63 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:babycare/app/theme/app_colors.dart';
-
-class _Order {
-  final String id;
-  final String date;
-  final int itemCount;
-  final String total;
-  final String status;
-  final Color statusColor;
-  final IconData statusIcon;
-  const _Order({
-    required this.id,
-    required this.date,
-    required this.itemCount,
-    required this.total,
-    required this.status,
-    required this.statusColor,
-    required this.statusIcon,
-  });
-}
-
-const _orders = [
-  _Order(
-    id: '#TBH-10234',
-    date: 'Jul 12, 2025',
-    itemCount: 3,
-    total: 'PKR 4,100',
-    status: 'Delivered',
-    statusColor: AppColors.success,
-    statusIcon: Icons.check_circle_rounded,
-  ),
-  _Order(
-    id: '#TBH-10198',
-    date: 'Jul 5, 2025',
-    itemCount: 2,
-    total: 'PKR 2,700',
-    status: 'On the way',
-    statusColor: AppColors.primary,
-    statusIcon: Icons.local_shipping_rounded,
-  ),
-  _Order(
-    id: '#TBH-10155',
-    date: 'Jun 28, 2025',
-    itemCount: 5,
-    total: 'PKR 6,850',
-    status: 'Delivered',
-    statusColor: AppColors.success,
-    statusIcon: Icons.check_circle_rounded,
-  ),
-  _Order(
-    id: '#TBH-10120',
-    date: 'Jun 14, 2025',
-    itemCount: 1,
-    total: 'PKR 1,200',
-    status: 'Cancelled',
-    statusColor: AppColors.error,
-    statusIcon: Icons.cancel_rounded,
-  ),
-];
+import 'package:babycare/core/data/orders.dart';
+import 'package:babycare/features/orders/order_detail_screen.dart';
+import 'package:babycare/features/orders/track_order_screen.dart';
 
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
@@ -85,9 +30,9 @@ class OrdersScreen extends StatelessWidget {
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                itemCount: _orders.length,
+                itemCount: sampleOrders.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (_, i) => _OrderCard(order: _orders[i]),
+                itemBuilder: (_, i) => _OrderCard(order: sampleOrders[i]),
               ),
             ),
           ],
@@ -98,8 +43,15 @@ class OrdersScreen extends StatelessWidget {
 }
 
 class _OrderCard extends StatelessWidget {
-  final _Order order;
+  final Order order;
   const _OrderCard({required this.order});
+
+  bool get _canTrack =>
+      order.status == OrderStatus.shipped ||
+      order.status == OrderStatus.outForDelivery ||
+      order.status == OrderStatus.confirmed ||
+      order.status == OrderStatus.preparing ||
+      order.status == OrderStatus.packed;
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +60,12 @@ class _OrderCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () {},
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => OrderDetailScreen(order: order),
+          ),
+        ),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -135,21 +92,21 @@ class _OrderCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: order.statusColor.withValues(alpha: 0.1),
+                      color: order.status.color.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(order.statusIcon,
-                            size: 12, color: order.statusColor),
+                        Icon(order.status.icon,
+                            size: 12, color: order.status.color),
                         const SizedBox(width: 5),
                         Text(
-                          order.status,
+                          order.status.displayLabel,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: order.statusColor,
+                            color: order.status.color,
                           ),
                         ),
                       ],
@@ -184,7 +141,7 @@ class _OrderCard extends StatelessWidget {
                   ),
                   const Spacer(),
                   Text(
-                    order.total,
+                    order.formattedTotal,
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
@@ -194,14 +151,19 @@ class _OrderCard extends StatelessWidget {
                 ],
               ),
 
-              // Show "Track order" only for in-transit orders
-              if (order.status == 'On the way') ...[
+              // Track Order button — for active, trackable orders
+              if (_canTrack) ...[
                 const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
                   height: 38,
                   child: ElevatedButton.icon(
-                    onPressed: () {},
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => TrackOrderScreen(order: order),
+                      ),
+                    ),
                     icon: const Icon(Icons.location_on_outlined, size: 15),
                     label: const Text('Track Order'),
                     style: ElevatedButton.styleFrom(

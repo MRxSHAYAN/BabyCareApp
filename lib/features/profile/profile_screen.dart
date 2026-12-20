@@ -1,230 +1,255 @@
 import 'package:flutter/material.dart';
 import 'package:babycare/app/theme/app_colors.dart';
+import 'package:babycare/core/data/profile.dart';
 import 'package:babycare/features/auth/auth_screen.dart';
+import 'package:babycare/features/profile/edit_profile_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  final ProfileNotifier notifier;
+  const ProfileScreen({super.key, required this.notifier});
 
   @override
   Widget build(BuildContext context) {
-    final canPop = Navigator.canPop(context);
+    // Rebuild whenever the notifier fires (e.g. after a save).
+    return AnimatedBuilder(
+      animation: notifier,
+      builder: (context, _) {
+        final profile = notifier.profile;
+        final canPop = Navigator.canPop(context);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // ── Hero header ───────────────────────────
-            Container(
-              width: double.infinity,
-              color: AppColors.primary,
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding:
-                      const EdgeInsets.fromLTRB(20, 16, 20, 28),
-                  child: Column(
-                    children: [
-                      // Title row
-                      Row(
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                // ── Hero header ──────────────────────────
+                Container(
+                  width: double.infinity,
+                  color: AppColors.profileHeader,
+                  child: SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+                      child: Column(
                         children: [
-                          if (canPop)
-                            GestureDetector(
-                              onTap: () => Navigator.pop(context),
-                              child: Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: Colors.white
-                                      .withValues(alpha: 0.2),
-                                  shape: BoxShape.circle,
+                          // Title row
+                          Row(
+                            children: [
+                              if (canPop)
+                                GestureDetector(
+                                  onTap: () => Navigator.pop(context),
+                                  child: Container(
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.2),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                        Icons.arrow_back_rounded,
+                                        size: 18,
+                                        color: Colors.white),
+                                  ),
+                                )
+                              else
+                                const SizedBox(width: 36),
+                              const Spacer(),
+                              const Text('Profile',
+                                  style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  )),
+                              const Spacer(),
+                              GestureDetector(
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => EditProfileScreen(
+                                        notifier: notifier),
+                                  ),
                                 ),
-                                child: const Icon(
-                                    Icons.arrow_back_rounded,
-                                    size: 18,
-                                    color: Colors.white),
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.2),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.edit_outlined,
+                                      size: 16, color: Colors.white),
+                                ),
                               ),
-                            )
-                          else
-                            const SizedBox(width: 36),
-                          const Spacer(),
-                          const Text('Profile',
-                              style: TextStyle(
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+
+                          // Avatar — reflects picked image or network URL.
+                          // Falls back to the app logo asset, never a generic icon.
+                          ProfileAvatar(
+                            imageBytes: profile.imageBytes,
+                            networkImageUrl: profile.networkImageUrl,
+                            size: 72,
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            profile.fullName,
+                            style: const TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              )),
-                          const Spacer(),
-                          GestureDetector(
-                            onTap: () {},
-                            child: Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: Colors.white
-                                    .withValues(alpha: 0.2),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(Icons.edit_outlined,
-                                  size: 16, color: Colors.white),
+                                color: Colors.white),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            profile.email,
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.white.withValues(alpha: 0.8)),
+                          ),
+                          if (profile.phone.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              profile.phone,
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white.withValues(alpha: 0.65)),
+                            ),
+                          ],
+                          const SizedBox(height: 18),
+
+                          // Stats
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              _StatChip(label: 'Orders', value: '12'),
+                              _StatDivider(),
+                              _StatChip(label: 'Wishlist', value: '8'),
+                              _StatDivider(),
+                              _StatChip(label: 'Reviews', value: '5'),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                // ── Menu ─────────────────────────────────
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const _Label('Account'),
+                      const SizedBox(height: 10),
+                      _MenuGroup(items: [
+                        _MenuItem(
+                          icon: Icons.person_outline_rounded,
+                          iconColor: AppColors.primary,
+                          iconBg: AppColors.primaryLight,
+                          label: 'Personal Info',
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  EditProfileScreen(notifier: notifier),
                             ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-
-                      // Avatar — clipped to a perfect circle
-                      ClipOval(
-                        child: Image.network(
-                          'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg'
-                          '?auto=compress&cs=tinysrgb&w=200',
-                          width: 68,
-                          height: 68,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            width: 68,
-                            height: 68,
-                            color: Colors.white.withValues(alpha: 0.3),
-                            child: const Icon(Icons.person,
-                                color: Colors.white, size: 34),
+                        ),
+                        _MenuItem(
+                          icon: Icons.location_on_outlined,
+                          iconColor: AppColors.error,
+                          iconBg: AppColors.errorLight,
+                          label: 'Delivery Address',
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  EditProfileScreen(notifier: notifier),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      const Text('Sarah Johnson',
-                          style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white)),
-                      const SizedBox(height: 2),
-                      Text('sarah.johnson@email.com',
-                          style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.white
-                                  .withValues(alpha: 0.8))),
-                      const SizedBox(height: 18),
+                        _MenuItem(
+                          icon: Icons.credit_card_outlined,
+                          iconColor: AppColors.success,
+                          iconBg: AppColors.successLight,
+                          label: 'Payment Methods',
+                          onTap: () {},
+                        ),
+                      ]),
 
-                      // Stats
-                      Row(
-                        mainAxisAlignment:
-                            MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _StatChip(label: 'Orders', value: '12'),
-                          _StatDivider(),
-                          _StatChip(label: 'Wishlist', value: '8'),
-                          _StatDivider(),
-                          _StatChip(label: 'Reviews', value: '5'),
-                        ],
+                      const SizedBox(height: 20),
+                      const _Label('Preferences'),
+                      const SizedBox(height: 10),
+                      _MenuGroup(items: [
+                        _MenuItem(
+                          icon: Icons.notifications_none_rounded,
+                          iconColor: AppColors.warning,
+                          iconBg: AppColors.warningLight,
+                          label: 'Notifications',
+                          onTap: () {},
+                        ),
+                        _MenuItem(
+                          icon: Icons.lock_outline_rounded,
+                          iconColor: AppColors.primaryDark,
+                          iconBg: AppColors.primaryLight,
+                          label: 'Privacy & Security',
+                          onTap: () {},
+                        ),
+                        _MenuItem(
+                          icon: Icons.help_outline_rounded,
+                          iconColor: AppColors.primary,
+                          iconBg: AppColors.primaryLight,
+                          label: 'Help & Support',
+                          onTap: () {},
+                        ),
+                      ]),
+
+                      const SizedBox(height: 20),
+                      GestureDetector(
+                        onTap: () => Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const AuthScreen()),
+                        ),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          decoration: BoxDecoration(
+                            color: AppColors.errorLight,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                                color:
+                                    AppColors.error.withValues(alpha: 0.2)),
+                          ),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.logout_rounded,
+                                  color: AppColors.error, size: 18),
+                              SizedBox(width: 8),
+                              Text('Sign Out',
+                                  style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.error)),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ),
+              ],
             ),
-
-            // ── Menu ──────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _Label('Account'),
-                  const SizedBox(height: 10),
-                  _MenuGroup(items: [
-                    _MenuItem(
-                      icon: Icons.person_outline_rounded,
-                      iconColor: AppColors.primary,
-                      iconBg: AppColors.primaryLight,
-                      label: 'Personal Info',
-                      onTap: () {},
-                    ),
-                    _MenuItem(
-                      icon: Icons.location_on_outlined,
-                      iconColor: AppColors.error,
-                      iconBg: const Color(0xFFFFE4E6),
-                      label: 'Delivery Address',
-                      onTap: () {},
-                    ),
-                    _MenuItem(
-                      icon: Icons.credit_card_outlined,
-                      iconColor: AppColors.success,
-                      iconBg: const Color(0xFFD1FAE5),
-                      label: 'Payment Methods',
-                      onTap: () {},
-                    ),
-                  ]),
-
-                  const SizedBox(height: 20),
-                  const _Label('Preferences'),
-                  const SizedBox(height: 10),
-                  _MenuGroup(items: [
-                    _MenuItem(
-                      icon: Icons.notifications_none_rounded,
-                      iconColor: AppColors.warning,
-                      iconBg: const Color(0xFFFFF3CD),
-                      label: 'Notifications',
-                      onTap: () {},
-                    ),
-                    _MenuItem(
-                      icon: Icons.lock_outline_rounded,
-                      iconColor: const Color(0xFF7C3AED),
-                      iconBg: AppColors.catNursery,
-                      label: 'Privacy & Security',
-                      onTap: () {},
-                    ),
-                    _MenuItem(
-                      icon: Icons.help_outline_rounded,
-                      iconColor: AppColors.primary,
-                      iconBg: AppColors.primaryLight,
-                      label: 'Help & Support',
-                      onTap: () {},
-                    ),
-                  ]),
-
-                  const SizedBox(height: 20),
-                  // Sign out
-                  GestureDetector(
-                    onTap: () => Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const AuthScreen()),
-                    ),
-                    child: Container(
-                      width: double.infinity,
-                      padding:
-                          const EdgeInsets.symmetric(vertical: 14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFE4E6),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                            color: const Color(0xFFFECACA)),
-                      ),
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.logout_rounded,
-                              color: AppColors.error, size: 18),
-                          SizedBox(width: 8),
-                          Text('Sign Out',
-                              style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.error)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
 
-// ── Profile sub-widgets ───────────────────────────────────────────────────────
+// ── Profile sub-widgets (unchanged from original) ─────────────────────────────
 
 class _StatChip extends StatelessWidget {
   final String label;
@@ -331,8 +356,8 @@ class _MenuItem extends StatelessWidget {
             Container(
               width: 34,
               height: 34,
-              decoration: BoxDecoration(
-                  color: iconBg, shape: BoxShape.circle),
+              decoration:
+                  BoxDecoration(color: iconBg, shape: BoxShape.circle),
               child: Icon(icon, color: iconColor, size: 17),
             ),
             const SizedBox(width: 14),

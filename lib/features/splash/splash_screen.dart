@@ -57,22 +57,19 @@ class _SplashScreenState extends State<SplashScreen>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Logo clipped to a perfect circle
+                // App logo — always use the asset; the error builder
+                // shows the app icon as a fallback if the asset is missing.
                 ClipOval(
                   child: Image.asset(
                     'assets/icons/logo.png',
                     width: 96,
                     height: 96,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, __, ___) => Image.asset(
+                      'assets/icons/app_icon.png',
                       width: 96,
                       height: 96,
-                      color: AppColors.primaryLight,
-                      child: const Icon(
-                        Icons.child_care_rounded,
-                        size: 44,
-                        color: AppColors.primary,
-                      ),
+                      fit: BoxFit.cover,
                     ),
                   ),
                 ),

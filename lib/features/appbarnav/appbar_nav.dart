@@ -11,19 +11,18 @@ class AppbarNav extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
       child: Row(
         children: [
-          // Logo — ClipOval clips the image itself into a circle
+          // Logo — error falls back to the app icon asset, never a generic icon
           ClipOval(
             child: Image.asset(
               'assets/icons/logo.png',
               width: 38,
               height: 38,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, __, ___) => Image.asset(
+                'assets/icons/app_icon.png',
                 width: 38,
                 height: 38,
-                color: AppColors.primaryLight,
-                child: const Icon(Icons.child_care_rounded,
-                    size: 20, color: AppColors.primary),
+                fit: BoxFit.cover,
               ),
             ),
           ),
@@ -63,7 +62,8 @@ class AppbarNav extends StatelessWidget {
           ),
           const SizedBox(width: 10),
 
-          // User avatar
+          // User avatar — uses the app logo asset as the fallback
+          // so there's never a broken image in the app bar.
           ClipOval(
             child: Image.network(
               'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg'
@@ -71,12 +71,13 @@ class AppbarNav extends StatelessWidget {
               width: 38,
               height: 38,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
-                width: 38,
-                height: 38,
-                color: AppColors.primaryLight,
-                child: const Icon(Icons.person,
-                    color: AppColors.primary, size: 20),
+              errorBuilder: (_, __, ___) => ClipOval(
+                child: Image.asset(
+                  'assets/icons/logo.png',
+                  width: 38,
+                  height: 38,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
           ),
