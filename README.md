@@ -6,7 +6,7 @@ A Flutter e-commerce app for baby and infant products — built as an Aptech ePr
 
 ## What the app does
 
-TheBabyHub lets parents and caregivers browse baby products by category, view product details, manage a wishlist and cart, track orders, and edit their profile. The app is fully UI-complete with realistic dummy data. Firebase backend integration is planned and documented but not yet connected.
+TheBabyHub lets parents and caregivers browse baby products by category, view full product details, manage a wishlist and cart, track orders through a 7-stage timeline, and manage their profile. The app is fully UI-complete with realistic dummy data. Firebase backend integration is planned and documented but not yet connected.
 
 ---
 
@@ -14,20 +14,20 @@ TheBabyHub lets parents and caregivers browse baby products by category, view pr
 
 | Screen | File | Notes |
 |---|---|---|
-| Splash | `features/splash/splash_screen.dart` | Animated logo, auto-navigates to Auth |
-| Login / Register | `features/auth/auth_screen.dart` | Tab-based, Google sign-in UI only |
-| Home | `features/home/screen/home_screen.dart` | Search, categories, banner carousel, product grids |
+| Splash | `features/splash/splash_screen.dart` | Animated logo, auto-navigates to Auth after 2.2 s |
+| Auth — Sign In | `features/auth/auth_screen.dart` | Email + password, Google button (UI only) |
+| Auth — Register | `features/auth/auth_screen.dart` | Two-step flow: details → phone OTP verification |
+| Home | `features/home/screen/home_screen.dart` | Greeting, search, quick-tags, categories, carousel, grids |
 | Categories | `features/categories/categories_screen.dart` | Filter chips, horizontal product rows |
-| Product Detail | `features/product/product_detail_screen.dart` | Image hero, size/variant chips, qty, add to cart |
-| Cart | `features/cart/cart_screen.dart` | Item list, qty controls, order summary |
-| Orders | `features/orders/orders_screen.dart` | Order history, status badges, track button |
-| Track Order | `features/orders/track_order_screen.dart` | 7-stage timeline, parcel info, actions |
+| Product Detail | `features/product/product_detail_screen.dart` | Hero image, size/variant chips, qty, add to cart |
+| Cart | `features/cart/cart_screen.dart` | Item list, qty controls, order summary, checkout |
+| Orders | `features/orders/orders_screen.dart` | Order history with status badges |
+| Track Order | `features/orders/track_order_screen.dart` | 7-stage timeline, parcel info, order actions |
 | Order Details | `features/orders/order_detail_screen.dart` | Items, price summary, shipping, payment |
-| Wishlist | `features/wishlist/wishlist_screen.dart` | Saved items, add-to-cart toggle |
+| Wishlist | `features/wishlist/wishlist_screen.dart` | Saved items, animated add-to-cart toggle |
 | Notifications | `features/notifications/notifications_screen.dart` | Order and promo alerts |
-| Profile | `features/profile/profile_screen.dart` | Stats, menu, sign out |
-| Edit Profile | `features/profile/edit_profile_screen.dart` | Form, image picker, phone OTP verification, save |
-| OTP Dialog | inside `edit_profile_screen.dart` → `OtpDialog` | Shared 6-box OTP dialog used by Register and Edit Profile |
+| Profile | `features/profile/profile_screen.dart` | Stats, menu, sign-out (always visible) |
+| Edit Profile | `features/profile/edit_profile_screen.dart` | Full form, image picker, phone OTP verification |
 
 ---
 
@@ -35,59 +35,65 @@ TheBabyHub lets parents and caregivers browse baby products by category, view pr
 
 ```
 lib/
-├── main.dart                        Entry point
+├── main.dart
 ├── app/
-│   ├── app.dart                     MaterialApp setup
+│   ├── app.dart                     MaterialApp, theme, entry route
 │   └── theme/
 │       └── app_colors.dart          All brand colors — single source of truth
 ├── core/
 │   └── data/
-│       ├── products.dart            Product model + full catalogue (28 products)
-│       ├── orders.dart              Order model, tracking stages, 4 sample orders
+│       ├── products.dart            Product model + 28-product catalogue
+│       ├── orders.dart              Order, OrderItem, TrackingStage, ParcelInfo + 4 sample orders
 │       └── profile.dart             UserProfile model + ProfileNotifier
+├── backend/
+│   └── firebase/
+│       ├── auth/                    Empty — ready for auth_service.dart
+│       ├── firestore/               Empty — ready for product/order/user services
+│       ├── storage/                 Empty — ready for storage_service.dart
+│       └── README.md                Full Firebase + FlutterFire CLI setup guide
 └── features/
     ├── splash/
     ├── auth/
-    ├── appbarnav/                   Top app bar widget
-    ├── bottomnav/                   Floating bottom nav widget
+    ├── appbarnav/                   Silver frosted SliverAppBar
+    ├── bottomnav/                   Floating glass pill bottom nav
     ├── home/
     │   ├── screen/
-    │   └── widgets/
+    │   └── widgets/                 search_bar, categories, feature_product, picks, sellers
     ├── categories/
     ├── product/
     ├── cart/
-    ├── orders/
+    ├── orders/                      orders, track_order, order_detail
     ├── wishlist/
     ├── notifications/
-    └── profile/
+    └── profile/                     profile, edit_profile (OtpDialog lives here)
 
 assets/
 ├── icons/
-│   ├── logo.png                     App logo — used in splash, app bar, auth
-│   └── app_icon.png                 Launcher icon
+│   ├── logo.png                     App logo — splash, app bar, auth, avatar fallback
+│   └── app_icon.png                 Launcher icon + secondary fallback
 └── images/
-    └── Ref.jpg                      UI reference image
+    └── Ref.jpg                      UI reference image (not shown in app)
 ```
 
 ---
 
 ## Color palette
 
-Defined in `lib/app/theme/app_colors.dart`. Never hardcode colors in feature files.
+Defined entirely in `lib/app/theme/app_colors.dart`. Never use a raw `Color(0xFF...)` in a feature file.
 
 | Name | Hex | Used for |
 |---|---|---|
 | `primary` | `#2F6FD8` | Buttons, active states, links |
-| `primaryLight` | `#E8F0FE` | Chips, badges, tint backgrounds |
-| `primaryDark` | `#1A4EA6` | Pressed states, deep accents |
+| `primaryLight` | `#E8F0FE` | Chips, badge tint backgrounds |
+| `primaryDark` | `#1A4EA6` | Pressed and deep accent states |
 | `background` | `#F5F6F8` | Screen backgrounds |
-| `surface` | `#FFFFFF` | Cards, bottom sheets |
+| `surface` | `#FFFFFF` | Cards, sheets, inputs |
 | `text` | `#16213E` | All primary text |
 | `secondaryText` | `#6B7280` | Captions, subtitles |
 | `hintText` | `#ADB5BD` | Placeholders, timestamps |
 | `border` | `#E4E7EC` | Card and input borders |
-| `success` | `#16A34A` | Delivered, in-stock |
-| `error` | `#DC2626` | Cancelled, destructive actions |
+| `success` | `#16A34A` | Delivered, verified, in-stock |
+| `error` | `#DC2626` | Cancelled, destructive |
 | `warning` | `#D97706` | Out for delivery, pending |
 | `rating` | `#F59E0B` | Star ratings |
 
@@ -99,9 +105,9 @@ Defined in `lib/app/theme/app_colors.dart`. Never hardcode colors in feature fil
 |---|---|
 | Framework | Flutter |
 | Language | Dart |
-| State management | `StatefulWidget` + `ChangeNotifier` — no extra packages |
-| Navigation | `Navigator.push` / `Navigator.pop` |
-| Images | Pexels CDN (network) + local assets |
+| State | `StatefulWidget` + `ChangeNotifier` — no extra packages |
+| Navigation | `Navigator.push` / `Navigator.pop` with `MaterialPageRoute` |
+| Images | Pexels CDN (network) + local asset fallbacks |
 | Backend | None yet — Firebase planned |
 
 ---
@@ -118,19 +124,22 @@ flutter run
 ```
 
 ```bash
-# Web (Chrome)
+# Web
 flutter run -d chrome
+
+# Check for issues
+flutter analyze
 
 # Release APK
 flutter build apk --release
-# Output: build/app/outputs/flutter-apk/app-release.apk
+# APK: build/app/outputs/flutter-apk/app-release.apk
 ```
 
 ---
 
 ## Firebase integration
 
-Firebase is not connected yet. The folder structure is prepared at `lib/backend/firebase/` and a step-by-step connection guide is in `lib/backend/firebase/README.md`.
+Not connected yet. Folder structure is prepared at `lib/backend/firebase/`. Full step-by-step guide (FlutterFire CLI, packages, initialization, Auth, Firestore, Storage) is in `lib/backend/firebase/README.md`.
 
 ---
 
@@ -138,21 +147,40 @@ Firebase is not connected yet. The folder structure is prepared at `lib/backend/
 
 | Area | Status |
 |---|---|
-| Splash, Auth UI | Done |
-| Home, Categories, Product Detail | Done |
-| Cart, Wishlist | Done |
-| Orders, Track Order, Order Detail | Done |
+| Splash screen | Done |
+| Auth — Sign In UI | Done |
+| Auth — Register with phone OTP | Done |
+| Home — greeting, search, quick-tags | Done |
+| Home — categories, carousel, product grids | Done |
+| Categories screen | Done |
+| Product detail | Done |
+| Cart | Done |
+| Orders — history, track, detail | Done |
+| Wishlist | Done |
 | Notifications | Done |
-| Profile, Edit Profile | Done |
-| Bottom nav (floating, icon-only) | Done |
+| Profile — stats, menu, sign-out | Done |
+| Edit Profile — form, OTP phone verify | Done |
 | Silver frosted SliverAppBar | Done |
-| Register OTP phone verification | Done |
-| Edit Profile phone OTP verification | Done |
-| Sign-out button always visible | Done |
-| Firebase / backend | Planned |
-| Real image picker | Planned (`image_picker` package) |
-| Real cart & wishlist state | Planned |
-| Real search | Planned |
+| Floating glass bottom nav (icon-only) | Done |
+| Firebase Auth | Planned |
+| Firestore — products, orders, users | Planned |
+| Firebase Storage — profile images | Planned |
+| Real image picker (`image_picker`) | Planned |
+| Shared cart and wishlist state | Planned |
+| Functional search | Planned |
+| Payment and checkout | Planned |
+
+---
+
+## Commit history
+
+| Commit | Description |
+|---|---|
+| `486c7cc` | fix: sign-out visibility, OTP flows, silver app bar, home greeting |
+| `b878925` | feat: complete frontend + add backend folder structure |
+| `ad548a0` | Project UI complete (almost) |
+| `8e87704` | docs: add project README and TEAM details template |
+| `a114493` | feat: add auth, profile, notifications, complete all screens UI |
 
 ---
 
@@ -160,10 +188,10 @@ Firebase is not connected yet. The folder structure is prepared at `lib/backend/
 
 | File | Contents |
 |---|---|
-| `README.md` | This file — quick start and overview |
-| `PROJECTDOC.md` | Full project document — screens, navigation, data models, future work |
+| `README.md` | This file — quick start, structure, status |
+| `PROJECTDOC.md` | Full project document — every screen, navigation, models, plans |
 | `TEAM.md` | Team members and institute details |
-| `lib/backend/firebase/README.md` | Firebase setup guide + submission checklist |
+| `lib/backend/firebase/README.md` | Firebase setup guide + APK submission checklist |
 
 ---
 
