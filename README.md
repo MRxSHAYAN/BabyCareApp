@@ -26,7 +26,8 @@ TheBabyHub lets parents and caregivers browse baby products by category, view pr
 | Wishlist | `features/wishlist/wishlist_screen.dart` | Saved items, add-to-cart toggle |
 | Notifications | `features/notifications/notifications_screen.dart` | Order and promo alerts |
 | Profile | `features/profile/profile_screen.dart` | Stats, menu, sign out |
-| Edit Profile | `features/profile/edit_profile_screen.dart` | Form, image picker, save with validation |
+| Edit Profile | `features/profile/edit_profile_screen.dart` | Form, image picker, phone OTP verification, save |
+| OTP Dialog | inside `edit_profile_screen.dart` → `OtpDialog` | Shared 6-box OTP dialog used by Register and Edit Profile |
 
 ---
 
@@ -144,6 +145,10 @@ Firebase is not connected yet. The folder structure is prepared at `lib/backend/
 | Notifications | Done |
 | Profile, Edit Profile | Done |
 | Bottom nav (floating, icon-only) | Done |
+| Silver frosted SliverAppBar | Done |
+| Register OTP phone verification | Done |
+| Edit Profile phone OTP verification | Done |
+| Sign-out button always visible | Done |
 | Firebase / backend | Planned |
 | Real image picker | Planned (`image_picker` package) |
 | Real cart & wishlist state | Planned |

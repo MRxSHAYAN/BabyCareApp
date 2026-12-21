@@ -206,9 +206,14 @@ From WishlistScreen (accessible from Profile menu — planned):
 
 ### Auth Screen
 **File:** `features/auth/auth_screen.dart`
-**Purpose:** Handles Sign In and Register in a single screen using a `TabController`. Navigation goes directly to `HomeScreen` on submit — no real authentication yet.
-**Fields:** Email, password (Sign In) · Full name, email, password, confirm password (Register)
-**Note:** Google Sign-In button is UI only. No Firebase Auth is connected.
+**Purpose:** Handles Sign In and Register in a single screen using a `TabController`.
+
+**Sign In:** Email + password fields, Forgot password link, Sign In button, Google button (UI only). Navigates to `HomeScreen` on submit.
+
+**Register — two-step OTP flow:**
+- Step 1: full name, phone, email, password, confirm password → tap **Send OTP**. Client-side validation runs first. A demo 6-digit OTP is generated locally and shown in a `SnackBar`.
+- Step 2: 6 individual digit boxes (`_OtpBox`), Verify & Create Account button, Resend link, back link to step 1. Correct OTP navigates to `HomeScreen`.
+- Replace the local OTP with Firebase phone verification when Firebase Auth is connected.
 
 ---
 
@@ -222,8 +227,8 @@ From WishlistScreen (accessible from Profile menu — planned):
 ### Home Tab (content inside Home Screen)
 **Widget:** `_HomePage` inside `home_screen.dart`
 **Sections:**
-- `AppbarNav` — logo, wordmark, notifications bell, user avatar
-- Greeting text + `SearchBarWidget`
+- `AppbarNav` — silver frosted `SliverAppBar`, collapses on scroll. First sliver in `CustomScrollView`.
+- `_GreetingSection` — time-of-day greeting, two-line headline, `SearchBarWidget`, horizontal quick-tag row
 - `CategoriesSection` — 6 horizontal category circles, tap to filter (UI only)
 - `FeatureProduct` — auto-scrolling banner carousel (3 banners, `PageView`)
 - `PopularPicksSection` — horizontal scroll of 4 product cards
@@ -305,6 +310,8 @@ From WishlistScreen (accessible from Profile menu — planned):
 **Purpose:** Full profile editing form. Pre-fills all fields from the current `ProfileNotifier` state.
 **Fields:** Full name (required), username (required), email (required + format validation), phone (required + digit count validation), date of birth (date picker, optional), gender (dropdown, optional), address, city, postal code, country (all optional).
 **Image:** Tapping the avatar opens a bottom sheet — Choose from Gallery or Remove Photo. Gallery currently loads `assets/icons/logo.png` as a demo (replace `_loadDemoImage()` with `image_picker` when ready).
+**Phone OTP:** A "Verify Phone Number" outlined button sits below the phone field. Tapping it sends a demo OTP (shown in a `SnackBar`) and opens `OtpDialog`. On success the button is replaced by a green "Phone number verified" banner and the field gets a green border.
+**`OtpDialog` (public class):** A `Dialog` with 6 `_OtpCell` boxes, error message, Cancel and Verify buttons. Exported from this file and also used by `_RegisterForm` in `auth_screen.dart`.
 **Save flow:** Validates → 700 ms loading state → calls `notifier.save()` → shows success `SnackBar` → pops.
 
 ---

@@ -10,11 +10,10 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Rebuild whenever the notifier fires (e.g. after a save).
     return AnimatedBuilder(
       animation: notifier,
       builder: (context, _) {
-        final profile = notifier.profile;
+        final p = notifier.profile;
         final canPop = Navigator.canPop(context);
 
         return Scaffold(
@@ -22,7 +21,7 @@ class ProfileScreen extends StatelessWidget {
           body: SingleChildScrollView(
             child: Column(
               children: [
-                // ── Hero header ──────────────────────────
+                // ── Dark hero header ───────────────────
                 Container(
                   width: double.infinity,
                   color: AppColors.profileHeader,
@@ -32,100 +31,85 @@ class ProfileScreen extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
                       child: Column(
                         children: [
-                          // Title row
+                          // Top bar: back (if nested) · title · edit button
                           Row(
                             children: [
                               if (canPop)
-                                GestureDetector(
+                                _HeaderBtn(
+                                  icon: Icons.arrow_back_rounded,
                                   onTap: () => Navigator.pop(context),
-                                  child: Container(
-                                    width: 36,
-                                    height: 36,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.2),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                        Icons.arrow_back_rounded,
-                                        size: 18,
-                                        color: Colors.white),
-                                  ),
                                 )
                               else
                                 const SizedBox(width: 36),
                               const Spacer(),
-                              const Text('Profile',
-                                  style: TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  )),
+                              const Text(
+                                'Profile',
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
                               const Spacer(),
-                              GestureDetector(
+                              _HeaderBtn(
+                                icon: Icons.edit_outlined,
                                 onTap: () => Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) => EditProfileScreen(
-                                        notifier: notifier),
+                                    builder: (_) =>
+                                        EditProfileScreen(notifier: notifier),
                                   ),
-                                ),
-                                child: Container(
-                                  width: 36,
-                                  height: 36,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.2),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(Icons.edit_outlined,
-                                      size: 16, color: Colors.white),
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 20),
 
-                          // Avatar — reflects picked image or network URL.
-                          // Falls back to the app logo asset, never a generic icon.
+                          // Avatar
                           ProfileAvatar(
-                            imageBytes: profile.imageBytes,
-                            networkImageUrl: profile.networkImageUrl,
+                            imageBytes: p.imageBytes,
+                            networkImageUrl: p.networkImageUrl,
                             size: 72,
                           ),
                           const SizedBox(height: 10),
+
                           Text(
-                            profile.fullName,
+                            p.fullName,
                             style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white),
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            profile.email,
+                            p.email,
                             style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.white.withValues(alpha: 0.8)),
+                              fontSize: 12,
+                              color: Colors.white.withValues(alpha: 0.75),
+                            ),
                           ),
-                          if (profile.phone.isNotEmpty) ...[
+                          if (p.phone.isNotEmpty) ...[
                             const SizedBox(height: 2),
                             Text(
-                              profile.phone,
+                              p.phone,
                               style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.white.withValues(alpha: 0.65)),
+                                fontSize: 12,
+                                color: Colors.white.withValues(alpha: 0.55),
+                              ),
                             ),
                           ],
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 20),
 
-                          // Stats
+                          // Stats row
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
-                              _StatChip(label: 'Orders', value: '12'),
+                              _Stat(label: 'Orders',  value: '12'),
                               _StatDivider(),
-                              _StatChip(label: 'Wishlist', value: '8'),
+                              _Stat(label: 'Wishlist', value: '8'),
                               _StatDivider(),
-                              _StatChip(label: 'Reviews', value: '5'),
+                              _Stat(label: 'Reviews', value: '5'),
                             ],
                           ),
                         ],
@@ -134,13 +118,13 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
 
-                // ── Menu ─────────────────────────────────
+                // ── Menu sections ──────────────────────
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const _Label('Account'),
+                      const _SectionLabel('Account'),
                       const SizedBox(height: 10),
                       _MenuGroup(items: [
                         _MenuItem(
@@ -179,7 +163,7 @@ class ProfileScreen extends StatelessWidget {
                       ]),
 
                       const SizedBox(height: 20),
-                      const _Label('Preferences'),
+                      const _SectionLabel('Preferences'),
                       const SizedBox(height: 10),
                       _MenuGroup(items: [
                         _MenuItem(
@@ -205,7 +189,11 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ]),
 
-                      const SizedBox(height: 20),
+                      // ── Sign out button ─────────────────
+                      // Lives in the scroll so it's never hidden by the
+                      // floating bottom nav and never conflicts with any
+                      // parent Scaffold's bottomNavigationBar.
+                      const SizedBox(height: 24),
                       GestureDetector(
                         onTap: () => Navigator.pushReplacement(
                           context,
@@ -214,13 +202,13 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         child: Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          padding: const EdgeInsets.symmetric(vertical: 15),
                           decoration: BoxDecoration(
                             color: AppColors.errorLight,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                                color:
-                                    AppColors.error.withValues(alpha: 0.2)),
+                              color: AppColors.error.withValues(alpha: 0.25),
+                            ),
                           ),
                           child: const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -228,15 +216,21 @@ class ProfileScreen extends StatelessWidget {
                               Icon(Icons.logout_rounded,
                                   color: AppColors.error, size: 18),
                               SizedBox(width: 8),
-                              Text('Sign Out',
-                                  style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.error)),
+                              Text(
+                                'Sign Out',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.error,
+                                ),
+                              ),
                             ],
                           ),
                         ),
                       ),
+
+                      // Bottom padding clears the floating nav bar
+                      const SizedBox(height: 100),
                     ],
                   ),
                 ),
@@ -249,27 +243,57 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-// ── Profile sub-widgets (unchanged from original) ─────────────────────────────
+// ── Small icon button in the dark hero header ─────────────────────────────────
 
-class _StatChip extends StatelessWidget {
+class _HeaderBtn extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  const _HeaderBtn({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.15),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 17, color: Colors.white),
+      ),
+    );
+  }
+}
+
+// ── Stat chip (Orders / Wishlist / Reviews) ───────────────────────────────────
+
+class _Stat extends StatelessWidget {
   final String label;
   final String value;
-  const _StatChip({required this.label, required this.value});
+  const _Stat({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(value,
-            style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: Colors.white)),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: Colors.white,
+          ),
+        ),
         const SizedBox(height: 2),
-        Text(label,
-            style: TextStyle(
-                fontSize: 11,
-                color: Colors.white.withValues(alpha: 0.75))),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: Colors.white.withValues(alpha: 0.7),
+          ),
+        ),
       ],
     );
   }
@@ -279,27 +303,34 @@ class _StatDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-        width: 1,
-        height: 30,
-        color: Colors.white.withValues(alpha: 0.2));
+      width: 1,
+      height: 28,
+      color: Colors.white.withValues(alpha: 0.2),
+    );
   }
 }
 
-class _Label extends StatelessWidget {
+// ── Section label ─────────────────────────────────────────────────────────────
+
+class _SectionLabel extends StatelessWidget {
   final String text;
-  const _Label(this.text);
+  const _SectionLabel(this.text);
 
   @override
   Widget build(BuildContext context) {
-    return Text(text,
-        style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: AppColors.secondaryText,
-          letterSpacing: 0.6,
-        ));
+    return Text(
+      text.toUpperCase(),
+      style: const TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        color: AppColors.secondaryText,
+        letterSpacing: 0.6,
+      ),
+    );
   }
 }
+
+// ── Menu group ────────────────────────────────────────────────────────────────
 
 class _MenuGroup extends StatelessWidget {
   final List<_MenuItem> items;
@@ -320,7 +351,10 @@ class _MenuGroup extends StatelessWidget {
               items[i],
               if (i < items.length - 1)
                 const Divider(
-                    height: 1, indent: 54, color: AppColors.divider),
+                  height: 1,
+                  indent: 54,
+                  color: AppColors.divider,
+                ),
             ],
           );
         }),
@@ -328,6 +362,8 @@ class _MenuGroup extends StatelessWidget {
     );
   }
 }
+
+// ── Menu item ─────────────────────────────────────────────────────────────────
 
 class _MenuItem extends StatelessWidget {
   final IconData icon;
@@ -356,20 +392,28 @@ class _MenuItem extends StatelessWidget {
             Container(
               width: 34,
               height: 34,
-              decoration:
-                  BoxDecoration(color: iconBg, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: iconBg,
+                shape: BoxShape.circle,
+              ),
               child: Icon(icon, color: iconColor, size: 17),
             ),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(label,
-                  style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.text)),
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.text,
+                ),
+              ),
             ),
-            const Icon(Icons.chevron_right_rounded,
-                size: 18, color: AppColors.hintText),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: AppColors.hintText,
+            ),
           ],
         ),
       ),

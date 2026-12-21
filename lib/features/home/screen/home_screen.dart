@@ -23,9 +23,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
-
-  // Single ProfileNotifier instance lives here, above all tabs.
-  // Both ProfileScreen and EditProfileScreen receive it via constructor.
   final _profileNotifier = ProfileNotifier();
 
   @override
@@ -40,8 +37,6 @@ class _HomeScreenState extends State<HomeScreen> {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AppColors.background,
-        // extendBody lets the floating nav sit visually above page content
-        // without the Scaffold reserving space for it at the bottom.
         extendBody: true,
         body: IndexedStack(
           index: _tab,
@@ -72,75 +67,170 @@ class _HomePage extends StatelessWidget {
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
+        // Silver frosted SliverAppBar
+        const AppbarNav(),
+
         SliverToBoxAdapter(
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const AppbarNav(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Greeting + search ────────────────────
+              _GreetingSection(),
+              const SizedBox(height: 28),
 
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(20, 6, 20, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Find what your baby needs',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.text,
-                          letterSpacing: -0.4,
-                          height: 1.2,
-                        ),
-                      ),
-                      SizedBox(height: 14),
-                      SearchBarWidget(),
-                    ],
-                  ),
-                ),
+              // ── Category filter ──────────────────────
+              const _SectionHeader(title: 'Shop by Category'),
+              const SizedBox(height: 14),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                child: CategoriesSection(),
+              ),
 
-                const SizedBox(height: 28),
-                const _SectionHeader(title: 'Shop by Category'),
-                const SizedBox(height: 14),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: CategoriesSection(),
-                ),
+              // ── Promo banner carousel ────────────────
+              const SizedBox(height: 28),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                child: FeatureProduct(),
+              ),
 
-                const SizedBox(height: 28),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: FeatureProduct(),
-                ),
+              // ── Popular picks ────────────────────────
+              const SizedBox(height: 30),
+              _SectionHeader(title: 'Popular Picks', onSeeAll: () {}),
+              const SizedBox(height: 14),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                child: PopularPicksSection(),
+              ),
 
-                const SizedBox(height: 30),
-                _SectionHeader(title: 'Popular Picks', onSeeAll: () {}),
-                const SizedBox(height: 14),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: PopularPicksSection(),
-                ),
+              // ── Best sellers ─────────────────────────
+              const SizedBox(height: 30),
+              _SectionHeader(title: 'Best Sellers', onSeeAll: () {}),
+              const SizedBox(height: 14),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                child: BestSellersSection(),
+              ),
 
-                const SizedBox(height: 30),
-                _SectionHeader(title: 'Best Sellers', onSeeAll: () {}),
-                const SizedBox(height: 14),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: BestSellersSection(),
-                ),
-
-                // Extra bottom clearance so content is not hidden by the nav.
-                const SizedBox(height: 110),
-              ],
-            ),
+              // Clearance for the floating nav bar
+              const SizedBox(height: 110),
+            ],
           ),
         ),
       ],
     );
   }
 }
+
+// ── Greeting section ──────────────────────────────────────────────────────────
+// Shows a warm welcome line, a short tagline, and the search bar.
+// Using a StatelessWidget so it stays simple — no state needed here.
+
+class _GreetingSection extends StatelessWidget {
+  const _GreetingSection();
+
+  // Returns a time-of-day greeting.
+  String get _greeting {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Greeting line
+          Row(
+            children: [
+              Text(
+                '$_greeting 👋',
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.secondaryText,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+
+          // Main headline
+          const Text(
+            'Find what your\nbaby needs',
+            style: TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
+              color: AppColors.text,
+              letterSpacing: -0.5,
+              height: 1.2,
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Search bar
+          const SearchBarWidget(),
+          const SizedBox(height: 8),
+
+          // Quick tag row
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _QuickTag(label: 'New Arrivals', icon: Icons.star_outline_rounded),
+                const SizedBox(width: 8),
+                _QuickTag(label: 'Best Sellers', icon: Icons.trending_up_rounded),
+                const SizedBox(width: 8),
+                _QuickTag(label: 'On Sale', icon: Icons.local_offer_outlined),
+                const SizedBox(width: 8),
+                _QuickTag(label: 'Organic', icon: Icons.eco_outlined),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// A small tappable filter chip shown in the quick-tag row.
+class _QuickTag extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  const _QuickTag({required this.label, required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: AppColors.primary),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: AppColors.text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Section header ────────────────────────────────────────────────────────────
 
 class _SectionHeader extends StatelessWidget {
   final String title;
@@ -181,5 +271,3 @@ class _SectionHeader extends StatelessWidget {
     );
   }
 }
-
-
