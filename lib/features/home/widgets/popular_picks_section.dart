@@ -1,88 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:babycare/app/theme/app_colors.dart';
+import 'package:babycare/core/data/products.dart';
 import 'package:babycare/features/product/product_detail_screen.dart';
 
-class _Pick {
-  final String brand;
-  final String name;
-  final String size;
-  final String price;
-  final double rating;
-  final String imageUrl;
-  final Color bg;
-  const _Pick({
-    required this.brand,
-    required this.name,
-    required this.size,
-    required this.price,
-    required this.rating,
-    required this.imageUrl,
-    required this.bg,
-  });
-}
+// Horizontal scrolling picks row.
+// Accepts an explicit [products] list so the home screen can pass
+// a filtered subset when a category filter is active.
+// Falls back to the popularPicks helper from core/data/products.dart when nothing is passed.
 
-const _picks = [
-  _Pick(
-    brand: 'MUSTELA',
-    name: 'Gentle Baby Oil',
-    size: '150 ml',
-    price: 'PKR 1,400',
-    rating: 4.6,
-    imageUrl:
-        'https://images.pexels.com/photos/6621462/pexels-photo-6621462.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    bg: AppColors.catToys,
-  ),
-  _Pick(
-    brand: 'AVEENO',
-    name: 'Baby Wash & Shampoo',
-    size: '354 ml',
-    price: 'PKR 1,650',
-    rating: 4.9,
-    imageUrl:
-        'https://images.pexels.com/photos/4465124/pexels-photo-4465124.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    bg: AppColors.catNursery,
-  ),
-  _Pick(
-    brand: 'PAMPERS',
-    name: 'Sensitive Wipes',
-    size: '56 sheets',
-    price: 'PKR 680',
-    rating: 4.7,
-    imageUrl:
-        'https://images.pexels.com/photos/5938567/pexels-photo-5938567.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    bg: AppColors.catFeeding,
-  ),
-  _Pick(
-    brand: "JOHNSON'S",
-    name: 'Bedtime Lotion',
-    size: '300 ml',
-    price: 'PKR 1,100',
-    rating: 4.8,
-    imageUrl:
-        'https://images.pexels.com/photos/3737589/pexels-photo-3737589.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    bg: AppColors.catClothing,
-  ),
-];
-
-/// Horizontal scrolling picks list.
-/// The section title is rendered by the parent (HomeScreen).
 class PopularPicksSection extends StatelessWidget {
-  const PopularPicksSection({super.key});
+  final List<Product>? products;
+  const PopularPicksSection({super.key, this.products});
 
   @override
   Widget build(BuildContext context) {
+    final items = products ?? popularPicks;
     return SizedBox(
       height: 210,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: _picks.length,
+        itemCount: items.length,
         separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (_, i) {
-          final p = _picks[i];
+          final p = items[i];
           return _PickCard(
             p: p,
             onTap: () => Navigator.push(
@@ -91,9 +31,9 @@ class PopularPicksSection extends StatelessWidget {
                 builder: (_) => ProductDetailScreen(
                   name: p.name,
                   brand: p.brand,
-                  price: p.price,
+                  price: p.formattedPrice,
                   imageUrl: p.imageUrl,
-                  tint: p.bg,
+                  tint: p.cardBg,
                 ),
               ),
             ),
@@ -105,7 +45,7 @@ class PopularPicksSection extends StatelessWidget {
 }
 
 class _PickCard extends StatelessWidget {
-  final _Pick p;
+  final Product p;
   final VoidCallback onTap;
   const _PickCard({required this.p, required this.onTap});
 
@@ -132,7 +72,7 @@ class _PickCard extends StatelessWidget {
                 child: Container(
                   height: 116,
                   width: double.infinity,
-                  color: p.bg,
+                  color: p.cardBg,
                   child: Image.network(
                     p.imageUrl,
                     fit: BoxFit.cover,
@@ -197,7 +137,7 @@ class _PickCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      p.price,
+                      p.formattedPrice,
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,

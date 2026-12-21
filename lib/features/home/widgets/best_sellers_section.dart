@@ -1,126 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:babycare/app/theme/app_colors.dart';
+import 'package:babycare/core/data/products.dart';
 import 'package:babycare/features/product/product_detail_screen.dart';
 
-class _Product {
-  final String brand;
-  final String name;
-  final String qty;
-  final String price;
-  final String? discount;
-  final double rating;
-  final String imageUrl;
-  final Color bg;
+// 2-column product grid.
+// Accepts an explicit [products] list so the home screen can pass
+// a filtered subset when a category filter is active.
+// Falls back to the bestSellers helper from core/data/products.dart when nothing is passed.
 
-  const _Product({
-    required this.brand,
-    required this.name,
-    required this.qty,
-    required this.price,
-    this.discount,
-    required this.rating,
-    required this.imageUrl,
-    required this.bg,
-  });
-}
-
-const _products = [
-  _Product(
-    brand: "JOHNSON'S",
-    name: 'Baby Soft Lotion',
-    qty: '200 ml',
-    price: 'PKR 1,200',
-    discount: '10%',
-    rating: 4.8,
-    imageUrl:
-        'https://images.pexels.com/photos/3737589/pexels-photo-3737589.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    bg: AppColors.catClothing,
-  ),
-  _Product(
-    brand: 'PAMPERS',
-    name: 'Baby Diapers',
-    qty: '36 pcs',
-    price: 'PKR 1,850',
-    rating: 4.9,
-    imageUrl:
-        'https://images.pexels.com/photos/3662667/pexels-photo-3662667.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    bg: AppColors.catFeeding,
-  ),
-  _Product(
-    brand: 'DOVE',
-    name: 'Tear-Free Shampoo',
-    qty: '250 ml',
-    price: 'PKR 1,500',
-    discount: '15%',
-    rating: 4.7,
-    imageUrl:
-        'https://images.pexels.com/photos/4465124/pexels-photo-4465124.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    bg: AppColors.catNursery,
-  ),
-  _Product(
-    brand: 'MUSTELA',
-    name: 'Gentle Baby Oil',
-    qty: '150 ml',
-    price: 'PKR 1,400',
-    rating: 4.6,
-    imageUrl:
-        'https://images.pexels.com/photos/6621462/pexels-photo-6621462.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    bg: AppColors.catToys,
-  ),
-  _Product(
-    brand: 'AVEENO',
-    name: 'Baby Body Powder',
-    qty: '150 g',
-    price: 'PKR 980',
-    rating: 4.5,
-    imageUrl:
-        'https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    bg: AppColors.catCare,
-  ),
-  _Product(
-    brand: 'HUGGIES',
-    name: 'Baby Wet Wipes',
-    qty: '80 sheets',
-    price: 'PKR 750',
-    discount: '10%',
-    rating: 4.8,
-    imageUrl:
-        'https://images.pexels.com/photos/5938567/pexels-photo-5938567.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    bg: AppColors.catGear,
-  ),
-];
-
-/// 2-column product grid.
-/// The section title is rendered by the parent (HomeScreen).
 class BestSellersSection extends StatelessWidget {
-  const BestSellersSection({super.key});
+  final List<Product>? products;
+  const BestSellersSection({super.key, this.products});
 
   @override
   Widget build(BuildContext context) {
+    final items = products ?? bestSellers;
     return Column(
       children: [
-        for (int i = 0; i < _products.length; i += 2) ...[
+        for (int i = 0; i < items.length; i += 2) ...[
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: _ProductCard(p: _products[i])),
+                Expanded(child: _ProductCard(p: items[i])),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: i + 1 < _products.length
-                      ? _ProductCard(p: _products[i + 1])
+                  child: i + 1 < items.length
+                      ? _ProductCard(p: items[i + 1])
                       : const SizedBox(),
                 ),
               ],
             ),
           ),
-          if (i + 2 < _products.length) const SizedBox(height: 12),
+          if (i + 2 < items.length) const SizedBox(height: 12),
         ],
       ],
     );
@@ -128,7 +40,7 @@ class BestSellersSection extends StatelessWidget {
 }
 
 class _ProductCard extends StatelessWidget {
-  final _Product p;
+  final Product p;
   const _ProductCard({required this.p});
 
   @override
@@ -144,9 +56,9 @@ class _ProductCard extends StatelessWidget {
             builder: (_) => ProductDetailScreen(
               name: p.name,
               brand: p.brand,
-              price: p.price,
+              price: p.formattedPrice,
               imageUrl: p.imageUrl,
-              tint: p.bg,
+              tint: p.cardBg,
             ),
           ),
         ),
@@ -166,7 +78,7 @@ class _ProductCard extends StatelessWidget {
                       borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(16)),
                       child: Container(
-                        color: p.bg,
+                        color: p.cardBg,
                         child: Image.network(
                           p.imageUrl,
                           fit: BoxFit.cover,
@@ -178,7 +90,7 @@ class _ProductCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (p.discount != null)
+                  if (p.discountPercent > 0)
                     Positioned(
                       top: 8,
                       left: 8,
@@ -190,7 +102,7 @@ class _ProductCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          '${p.discount} OFF',
+                          p.discountLabel,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 9,
@@ -239,7 +151,7 @@ class _ProductCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      p.qty,
+                      p.size,
                       style: const TextStyle(
                           fontSize: 11, color: AppColors.secondaryText),
                     ),
@@ -265,7 +177,7 @@ class _ProductCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            p.price,
+                            p.formattedPrice,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 12,

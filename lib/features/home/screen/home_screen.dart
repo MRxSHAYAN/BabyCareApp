@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:babycare/app/theme/app_colors.dart';
+import 'package:babycare/core/data/products.dart';
 import 'package:babycare/core/data/profile.dart';
 import 'package:babycare/features/appbarnav/appbar_nav.dart';
 import 'package:babycare/features/bottomnav/bottom_nav.dart';
 import 'package:babycare/features/cart/cart_screen.dart';
 import 'package:babycare/features/categories/categories_screen.dart';
 import 'package:babycare/features/home/widgets/best_sellers_section.dart';
-import 'package:babycare/features/home/widgets/categories_section.dart';
 import 'package:babycare/features/home/widgets/feature_product.dart';
 import 'package:babycare/features/home/widgets/popular_picks_section.dart';
 import 'package:babycare/features/home/widgets/search_bar_widget.dart';
@@ -58,60 +58,104 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 // ── Home tab ──────────────────────────────────────────────────────────────────
+// StatefulWidget because it owns the selected category filter state.
 
-class _HomePage extends StatelessWidget {
+class _HomePage extends StatefulWidget {
   const _HomePage();
 
   @override
+  State<_HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<_HomePage> {
+  // null means "All" — show everything.
+  String? _selectedCategory;
+
+  // The five filter options shown across the top.
+  // null = All, anything else maps to a Category constant.
+  static const List<_FilterOption> _filters = [
+    _FilterOption(label: 'All',         category: null),
+    _FilterOption(label: 'Baby Care',   category: Category.care),
+    _FilterOption(label: 'Feeding',     category: Category.feeding),
+    _FilterOption(label: 'Toys',        category: Category.toys),
+    _FilterOption(label: 'Clothing',    category: Category.clothing),
+    _FilterOption(label: 'Nursery',     category: Category.nursery),
+    _FilterOption(label: 'Baby Gear',   category: Category.strollers),
+  ];
+
+  // Filter the given product list by the selected category.
+  // Returns the full list when nothing is selected.
+  List<Product> _filter(List<Product> all) {
+    if (_selectedCategory == null) return all;
+    return all.where((p) => p.category == _selectedCategory).toList();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final filteredPopular   = _filter(popularPicks);
+    final filteredBestSellers = _filter(bestSellers);
+
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
-        // Silver frosted SliverAppBar
         const AppbarNav(),
 
         SliverToBoxAdapter(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── Greeting + search ────────────────────
-              _GreetingSection(),
-              const SizedBox(height: 28),
+              // Greeting + search
+              const _GreetingSection(),
+              const SizedBox(height: 24),
 
-              // ── Category filter ──────────────────────
-              const _SectionHeader(title: 'Shop by Category'),
-              const SizedBox(height: 14),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: CategoriesSection(),
+              // Category filter chips
+              const _SectionHeader(title: 'Browse by Category'),
+              const SizedBox(height: 12),
+              _CategoryFilterBar(
+                filters: _filters,
+                selected: _selectedCategory,
+                onSelect: (cat) => setState(() => _selectedCategory = cat),
               ),
 
-              // ── Promo banner carousel ────────────────
+              // Banner carousel — not filtered
               const SizedBox(height: 28),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20),
                 child: FeatureProduct(),
               ),
 
-              // ── Popular picks ────────────────────────
+              // Popular Picks — filtered
               const SizedBox(height: 30),
-              _SectionHeader(title: 'Popular Picks', onSeeAll: () {}),
-              const SizedBox(height: 14),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: PopularPicksSection(),
+              _SectionHeader(
+                title: _selectedCategory == null
+                    ? 'Popular Picks'
+                    : 'Popular Picks — ${_selectedCategory!}',
+                onSeeAll: () {},
               ),
+              const SizedBox(height: 14),
+              filteredPopular.isEmpty
+                  ? const _EmptyFilter()
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: PopularPicksSection(products: filteredPopular),
+                    ),
 
-              // ── Best sellers ─────────────────────────
+              // Best Sellers — filtered
               const SizedBox(height: 30),
-              _SectionHeader(title: 'Best Sellers', onSeeAll: () {}),
-              const SizedBox(height: 14),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: BestSellersSection(),
+              _SectionHeader(
+                title: _selectedCategory == null
+                    ? 'Best Sellers'
+                    : 'Best Sellers — ${_selectedCategory!}',
+                onSeeAll: () {},
               ),
+              const SizedBox(height: 14),
+              filteredBestSellers.isEmpty
+                  ? const _EmptyFilter()
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: BestSellersSection(products: filteredBestSellers),
+                    ),
 
-              // Clearance for the floating nav bar
               const SizedBox(height: 110),
             ],
           ),
@@ -121,14 +165,92 @@ class _HomePage extends StatelessWidget {
   }
 }
 
+// A filter option pairing a display label with a category constant (or null for All).
+class _FilterOption {
+  final String label;
+  final String? category;
+  const _FilterOption({required this.label, required this.category});
+}
+
+// ── Category filter bar ───────────────────────────────────────────────────────
+
+class _CategoryFilterBar extends StatelessWidget {
+  final List<_FilterOption> filters;
+  final String? selected;
+  final ValueChanged<String?> onSelect;
+
+  const _CategoryFilterBar({
+    required this.filters,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 36,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: filters.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, i) {
+          final f = filters[i];
+          final active = f.category == selected;
+          return GestureDetector(
+            onTap: () => onSelect(f.category),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: active ? AppColors.primary : AppColors.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: active ? AppColors.primary : AppColors.border,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                f.label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: active ? Colors.white : AppColors.text,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ── Empty state for filtered results ─────────────────────────────────────────
+
+class _EmptyFilter extends StatelessWidget {
+  const _EmptyFilter();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
+      child: Text(
+        'No products in this category yet.',
+        style: TextStyle(
+          fontSize: 13,
+          color: AppColors.secondaryText,
+        ),
+      ),
+    );
+  }
+}
+
 // ── Greeting section ──────────────────────────────────────────────────────────
-// Shows a warm welcome line, a short tagline, and the search bar.
-// Using a StatelessWidget so it stays simple — no state needed here.
 
 class _GreetingSection extends StatelessWidget {
   const _GreetingSection();
 
-  // Returns a time-of-day greeting.
   String get _greeting {
     final hour = DateTime.now().hour;
     if (hour < 12) return 'Good morning';
@@ -143,22 +265,15 @@ class _GreetingSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Greeting line
-          Row(
-            children: [
-              Text(
-                '$_greeting 👋',
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.secondaryText,
-                ),
-              ),
-            ],
+          Text(
+            _greeting,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: AppColors.secondaryText,
+            ),
           ),
           const SizedBox(height: 4),
-
-          // Main headline
           const Text(
             'Find what your\nbaby needs',
             style: TextStyle(
@@ -170,60 +285,7 @@ class _GreetingSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-
-          // Search bar
           const SearchBarWidget(),
-          const SizedBox(height: 8),
-
-          // Quick tag row
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _QuickTag(label: 'New Arrivals', icon: Icons.star_outline_rounded),
-                const SizedBox(width: 8),
-                _QuickTag(label: 'Best Sellers', icon: Icons.trending_up_rounded),
-                const SizedBox(width: 8),
-                _QuickTag(label: 'On Sale', icon: Icons.local_offer_outlined),
-                const SizedBox(width: 8),
-                _QuickTag(label: 'Organic', icon: Icons.eco_outlined),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// A small tappable filter chip shown in the quick-tag row.
-class _QuickTag extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  const _QuickTag({required this.label, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: AppColors.primary),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: AppColors.text,
-            ),
-          ),
         ],
       ),
     );
@@ -243,17 +305,20 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: AppColors.text,
-              letterSpacing: -0.3,
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: AppColors.text,
+                letterSpacing: -0.3,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           if (onSeeAll != null) ...[
-            const Spacer(),
+            const SizedBox(width: 8),
             GestureDetector(
               onTap: onSeeAll,
               child: const Text(
