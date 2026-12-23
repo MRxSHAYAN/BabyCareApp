@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:babycare/app/theme/app_colors.dart';
+import 'package:babycare/core/data/app_state.dart';
 import 'package:babycare/core/data/products.dart';
 import 'package:babycare/core/data/profile.dart';
+import 'package:babycare/core/services/api_service.dart';
 import 'package:babycare/features/appbarnav/appbar_nav.dart';
 import 'package:babycare/features/bottomnav/bottom_nav.dart';
 import 'package:babycare/features/cart/cart_screen.dart';
@@ -24,10 +26,42 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
   final _profileNotifier = ProfileNotifier();
+  final _appState = AppState();
+  List<Product> _apiProducts = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadApiData();
+  }
+
+  Future<void> _loadApiData() async {
+    final api = ApiService();
+
+    // Load products and user profile in parallel.
+    final results = await Future.wait([
+      api.fetchProducts(),
+      api.fetchUser(),
+    ]);
+
+    final products = results[0] as List<Product>;
+    final user = results[1] as UserProfile?;
+
+    if (!mounted) return;
+
+    if (products.isNotEmpty) {
+      setState(() => _apiProducts = products);
+    }
+
+    if (user != null) {
+      _profileNotifier.save(user);
+    }
+  }
 
   @override
   void dispose() {
     _profileNotifier.dispose();
+    _appState.dispose();
     super.dispose();
   }
 
@@ -41,9 +75,9 @@ class _HomeScreenState extends State<HomeScreen> {
         body: IndexedStack(
           index: _tab,
           children: [
-            const _HomePage(),
+            _HomePage(appState: _appState, apiProducts: _apiProducts),
             const CategoriesScreen(),
-            const CartScreen(),
+            CartScreen(appState: _appState),
             const OrdersScreen(),
             ProfileScreen(notifier: _profileNotifier),
           ],
@@ -51,6 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
         bottomNavigationBar: BottomNav(
           currentIndex: _tab,
           onTap: (i) => setState(() => _tab = i),
+          appState: _appState,
         ),
       ),
     );
@@ -58,21 +93,20 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 // ── Home tab ──────────────────────────────────────────────────────────────────
-// StatefulWidget because it owns the selected category filter state.
 
 class _HomePage extends StatefulWidget {
-  const _HomePage();
+  final AppState appState;
+  final List<Product> apiProducts;
+
+  const _HomePage({required this.appState, required this.apiProducts});
 
   @override
   State<_HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<_HomePage> {
-  // null means "All" — show everything.
   String? _selectedCategory;
 
-  // The five filter options shown across the top.
-  // null = All, anything else maps to a Category constant.
   static const List<_FilterOption> _filters = [
     _FilterOption(label: 'All',         category: null),
     _FilterOption(label: 'Baby Care',   category: Category.care),
@@ -83,8 +117,6 @@ class _HomePageState extends State<_HomePage> {
     _FilterOption(label: 'Baby Gear',   category: Category.strollers),
   ];
 
-  // Filter the given product list by the selected category.
-  // Returns the full list when nothing is selected.
   List<Product> _filter(List<Product> all) {
     if (_selectedCategory == null) return all;
     return all.where((p) => p.category == _selectedCategory).toList();
@@ -92,8 +124,16 @@ class _HomePageState extends State<_HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final filteredPopular   = _filter(popularPicks);
-    final filteredBestSellers = _filter(bestSellers);
+    // Use API products when available, otherwise fall back to local data.
+    final basePopular = widget.apiProducts.isNotEmpty
+        ? widget.apiProducts.take(5).toList()
+        : popularPicks;
+    final baseBestSellers = widget.apiProducts.isNotEmpty
+        ? widget.apiProducts.skip(5).take(6).toList()
+        : bestSellers;
+
+    final filteredPopular = _filter(basePopular);
+    final filteredBestSellers = _filter(baseBestSellers);
 
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
@@ -105,7 +145,7 @@ class _HomePageState extends State<_HomePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Greeting + search
-              const _GreetingSection(),
+              _GreetingSection(appState: widget.appState),
               const SizedBox(height: 24),
 
               // Category filter chips
@@ -137,7 +177,10 @@ class _HomePageState extends State<_HomePage> {
                   ? const _EmptyFilter()
                   : Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: PopularPicksSection(products: filteredPopular),
+                      child: PopularPicksSection(
+                        products: filteredPopular,
+                        appState: widget.appState,
+                      ),
                     ),
 
               // Best Sellers — filtered
@@ -153,7 +196,10 @@ class _HomePageState extends State<_HomePage> {
                   ? const _EmptyFilter()
                   : Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: BestSellersSection(products: filteredBestSellers),
+                      child: BestSellersSection(
+                        products: filteredBestSellers,
+                        appState: widget.appState,
+                      ),
                     ),
 
               const SizedBox(height: 110),
@@ -165,7 +211,6 @@ class _HomePageState extends State<_HomePage> {
   }
 }
 
-// A filter option pairing a display label with a category constant (or null for All).
 class _FilterOption {
   final String label;
   final String? category;
@@ -249,7 +294,8 @@ class _EmptyFilter extends StatelessWidget {
 // ── Greeting section ──────────────────────────────────────────────────────────
 
 class _GreetingSection extends StatelessWidget {
-  const _GreetingSection();
+  final AppState appState;
+  const _GreetingSection({required this.appState});
 
   String get _greeting {
     final hour = DateTime.now().hour;
@@ -285,7 +331,7 @@ class _GreetingSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const SearchBarWidget(),
+          SearchBarWidget(appState: appState),
         ],
       ),
     );

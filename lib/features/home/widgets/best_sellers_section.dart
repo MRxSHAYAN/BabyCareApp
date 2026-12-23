@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:babycare/app/theme/app_colors.dart';
+import 'package:babycare/core/data/app_state.dart';
 import 'package:babycare/core/data/products.dart';
 import 'package:babycare/features/product/product_detail_screen.dart';
 
@@ -10,7 +11,9 @@ import 'package:babycare/features/product/product_detail_screen.dart';
 
 class BestSellersSection extends StatelessWidget {
   final List<Product>? products;
-  const BestSellersSection({super.key, this.products});
+  final AppState? appState;
+
+  const BestSellersSection({super.key, this.products, this.appState});
 
   @override
   Widget build(BuildContext context) {
@@ -22,11 +25,11 @@ class BestSellersSection extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: _ProductCard(p: items[i])),
+                Expanded(child: _ProductCard(p: items[i], appState: appState)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: i + 1 < items.length
-                      ? _ProductCard(p: items[i + 1])
+                      ? _ProductCard(p: items[i + 1], appState: appState)
                       : const SizedBox(),
                 ),
               ],
@@ -41,7 +44,9 @@ class BestSellersSection extends StatelessWidget {
 
 class _ProductCard extends StatelessWidget {
   final Product p;
-  const _ProductCard({required this.p});
+  final AppState? appState;
+
+  const _ProductCard({required this.p, this.appState});
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +64,8 @@ class _ProductCard extends StatelessWidget {
               price: p.formattedPrice,
               imageUrl: p.imageUrl,
               tint: p.cardBg,
+              product: p,
+              appState: appState,
             ),
           ),
         ),

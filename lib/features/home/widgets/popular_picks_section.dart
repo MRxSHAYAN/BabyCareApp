@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:babycare/app/theme/app_colors.dart';
+import 'package:babycare/core/data/app_state.dart';
 import 'package:babycare/core/data/products.dart';
 import 'package:babycare/features/product/product_detail_screen.dart';
 
@@ -10,7 +11,9 @@ import 'package:babycare/features/product/product_detail_screen.dart';
 
 class PopularPicksSection extends StatelessWidget {
   final List<Product>? products;
-  const PopularPicksSection({super.key, this.products});
+  final AppState? appState;
+
+  const PopularPicksSection({super.key, this.products, this.appState});
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +37,8 @@ class PopularPicksSection extends StatelessWidget {
                   price: p.formattedPrice,
                   imageUrl: p.imageUrl,
                   tint: p.cardBg,
+                  product: p,
+                  appState: appState,
                 ),
               ),
             ),

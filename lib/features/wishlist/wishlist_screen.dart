@@ -1,78 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:babycare/app/theme/app_colors.dart';
+import 'package:babycare/core/data/app_state.dart';
+import 'package:babycare/core/data/products.dart';
 import 'package:babycare/features/product/product_detail_screen.dart';
 
-class _WishItem {
-  final String name;
-  final String brand;
-  final String size;
-  final String price;
-  final double rating;
-  final String imageUrl;
-  final Color bg;
-  const _WishItem({
-    required this.name,
-    required this.brand,
-    required this.size,
-    required this.price,
-    required this.rating,
-    required this.imageUrl,
-    required this.bg,
-  });
+class WishlistScreen extends StatefulWidget {
+  final AppState? appState;
+
+  const WishlistScreen({super.key, this.appState});
+
+  @override
+  State<WishlistScreen> createState() => _WishlistScreenState();
 }
 
-const _items = [
-  _WishItem(
-    name: 'Baby Soft Lotion',
-    brand: "JOHNSON'S",
-    size: '200 ml',
-    price: 'PKR 1,200',
-    rating: 4.8,
-    imageUrl:
-        'https://images.pexels.com/photos/3737589/pexels-photo-3737589.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    bg: AppColors.catClothing,
-  ),
-  _WishItem(
-    name: 'Gentle Baby Oil',
-    brand: 'MUSTELA',
-    size: '150 ml',
-    price: 'PKR 1,400',
-    rating: 4.6,
-    imageUrl:
-        'https://images.pexels.com/photos/6621462/pexels-photo-6621462.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    bg: AppColors.catToys,
-  ),
-  _WishItem(
-    name: 'Baby Body Powder',
-    brand: 'AVEENO',
-    size: '150 g',
-    price: 'PKR 980',
-    rating: 4.5,
-    imageUrl:
-        'https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    bg: AppColors.catCare,
-  ),
-  _WishItem(
-    name: 'Tear-Free Shampoo',
-    brand: 'DOVE',
-    size: '250 ml',
-    price: 'PKR 1,500',
-    rating: 4.7,
-    imageUrl:
-        'https://images.pexels.com/photos/4465124/pexels-photo-4465124.jpeg'
-        '?auto=compress&cs=tinysrgb&w=400',
-    bg: AppColors.catNursery,
-  ),
-];
+class _WishlistScreenState extends State<WishlistScreen> {
+  @override
+  void initState() {
+    super.initState();
+    widget.appState?.addListener(_onStateChange);
+  }
 
-class WishlistScreen extends StatelessWidget {
-  const WishlistScreen({super.key});
+  @override
+  void dispose() {
+    widget.appState?.removeListener(_onStateChange);
+    super.dispose();
+  }
+
+  void _onStateChange() => setState(() {});
 
   @override
   Widget build(BuildContext context) {
+    final items = widget.appState?.wishlistItems ?? [];
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -94,14 +53,13 @@ class WishlistScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: AppColors.primaryLight,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      '${_items.length}',
+                      '${items.length}',
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -114,12 +72,33 @@ class WishlistScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                itemCount: _items.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (_, i) => _WishCard(item: _items[i]),
-              ),
+              child: items.isEmpty
+                  ? const Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.favorite_border_rounded,
+                              size: 56, color: AppColors.border),
+                          SizedBox(height: 12),
+                          Text(
+                            'No items in your wishlist',
+                            style: TextStyle(
+                              color: AppColors.secondaryText,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                      itemCount: items.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      itemBuilder: (_, i) => _WishCard(
+                        product: items[i],
+                        appState: widget.appState,
+                      ),
+                    ),
             ),
           ],
         ),
@@ -128,20 +107,15 @@ class WishlistScreen extends StatelessWidget {
   }
 }
 
-class _WishCard extends StatefulWidget {
-  final _WishItem item;
-  const _WishCard({required this.item});
+class _WishCard extends StatelessWidget {
+  final Product product;
+  final AppState? appState;
 
-  @override
-  State<_WishCard> createState() => _WishCardState();
-}
-
-class _WishCardState extends State<_WishCard> {
-  bool _inCart = false;
+  const _WishCard({required this.product, this.appState});
 
   @override
   Widget build(BuildContext context) {
-    final item = widget.item;
+    final p = product;
 
     return Material(
       color: AppColors.surface,
@@ -152,11 +126,13 @@ class _WishCardState extends State<_WishCard> {
           context,
           MaterialPageRoute(
             builder: (_) => ProductDetailScreen(
-              name: item.name,
-              brand: item.brand,
-              price: item.price,
-              imageUrl: item.imageUrl,
-              tint: item.bg,
+              name: p.name,
+              brand: p.brand,
+              price: p.formattedPrice,
+              imageUrl: p.imageUrl,
+              tint: p.cardBg,
+              product: p,
+              appState: appState,
             ),
           ),
         ),
@@ -175,13 +151,13 @@ class _WishCardState extends State<_WishCard> {
                 child: Container(
                   width: 90,
                   height: 90,
-                  color: item.bg,
+                  color: p.cardBg,
                   child: Image.network(
-                    item.imageUrl,
+                    p.imageUrl,
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Icon(
                       Icons.inventory_2_outlined,
-                      color: item.bg,
+                      color: p.cardBg,
                       size: 28,
                     ),
                   ),
@@ -195,7 +171,7 @@ class _WishCardState extends State<_WishCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      item.brand,
+                      p.brand,
                       style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
@@ -205,7 +181,7 @@ class _WishCardState extends State<_WishCard> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      item.name,
+                      p.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -217,7 +193,7 @@ class _WishCardState extends State<_WishCard> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      item.size,
+                      p.size,
                       style: const TextStyle(
                           fontSize: 12, color: AppColors.secondaryText),
                     ),
@@ -228,7 +204,7 @@ class _WishCardState extends State<_WishCard> {
                             size: 13, color: AppColors.rating),
                         const SizedBox(width: 3),
                         Text(
-                          item.rating.toString(),
+                          p.rating.toString(),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -242,49 +218,73 @@ class _WishCardState extends State<_WishCard> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          item.price,
+                          p.formattedPrice,
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: AppColors.text,
                           ),
                         ),
-                        // Toggle add-to-cart with animation
-                        GestureDetector(
-                          onTap: () =>
-                              setState(() => _inCart = !_inCart),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 7),
-                            decoration: BoxDecoration(
-                              color: _inCart
-                                  ? AppColors.success
-                                  : AppColors.primary,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  _inCart
-                                      ? Icons.check_rounded
-                                      : Icons.add_shopping_cart_rounded,
-                                  color: Colors.white,
-                                  size: 14,
+                        Row(
+                          children: [
+                            // Remove from wishlist
+                            GestureDetector(
+                              onTap: () => appState?.toggleWishlist(p),
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: AppColors.errorLight,
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  _inCart ? 'Added' : 'Add to Cart',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
+                                child: const Icon(
+                                  Icons.favorite_rounded,
+                                  color: AppColors.error,
+                                  size: 16,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            // Add to cart
+                            GestureDetector(
+                              onTap: () {
+                                appState?.addToCart(p);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('${p.name} added to cart'),
+                                    duration: const Duration(seconds: 2),
+                                    backgroundColor: AppColors.primary,
                                   ),
+                                );
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 7),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary,
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
-                              ],
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.add_shopping_cart_rounded,
+                                      color: Colors.white,
+                                      size: 14,
+                                    ),
+                                    SizedBox(width: 5),
+                                    Text(
+                                      'Add to Cart',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ],
                     ),

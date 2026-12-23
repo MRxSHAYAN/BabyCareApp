@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:babycare/app/theme/app_colors.dart';
+import 'package:babycare/core/data/products.dart';
+import 'package:babycare/core/data/app_state.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final String name;
@@ -9,6 +11,10 @@ class ProductDetailScreen extends StatefulWidget {
   final String imageUrl;
   final Color tint;
 
+  // Optional: when provided, the full Product object enables cart/wishlist.
+  final Product? product;
+  final AppState? appState;
+
   const ProductDetailScreen({
     super.key,
     required this.name,
@@ -16,6 +22,8 @@ class ProductDetailScreen extends StatefulWidget {
     required this.price,
     required this.imageUrl,
     required this.tint,
+    this.product,
+    this.appState,
   });
 
   @override
@@ -26,14 +34,39 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   int _sizeIndex = 0;
   int _variantIndex = 0;
   int _qty = 1;
-  bool _wishlisted = false;
 
   final sizes    = ['100 ml', '200 ml', '300 ml'];
   final variants = ['Regular', 'Sensitive', 'Organic'];
 
+  bool get _wishlisted {
+    if (widget.appState == null || widget.product == null) return false;
+    return widget.appState!.isInWishlist(widget.product!.id);
+  }
+
+  void _toggleWishlist() {
+    if (widget.appState != null && widget.product != null) {
+      widget.appState!.toggleWishlist(widget.product!);
+      setState(() {}); // refresh icon
+    } else {
+      setState(() {});
+    }
+  }
+
+  void _addToCart() {
+    if (widget.appState != null && widget.product != null) {
+      widget.appState!.addToCart(widget.product!, qty: _qty);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${widget.name} added to cart'),
+          duration: const Duration(seconds: 2),
+          backgroundColor: AppColors.primary,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Keep status bar icons dark over the light image area.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
@@ -68,8 +101,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           iconColor: _wishlisted
                               ? AppColors.error
                               : AppColors.text,
-                          onTap: () =>
-                              setState(() => _wishlisted = !_wishlisted),
+                          onTap: _toggleWishlist,
                         ),
                       ),
                     ],
@@ -140,9 +172,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                           size: 15, color: AppColors.rating),
                                     ),
                                     const SizedBox(width: 5),
-                                    const Text(
-                                      '4.8  (240 reviews)',
-                                      style: TextStyle(
+                                    Text(
+                                      widget.product != null
+                                          ? '${widget.product!.rating}  (${widget.product!.reviewCount} reviews)'
+                                          : '4.8  (240 reviews)',
+                                      style: const TextStyle(
                                         fontSize: 12,
                                         color: AppColors.secondaryText,
                                       ),
@@ -325,11 +359,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             ),
                           ),
                           const SizedBox(height: 10),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 20),
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20),
                             child: Text(
-                              'Gentle and nourishing formula designed to keep delicate skin soft, smooth, and hydrated all day. Enriched with natural ingredients and free from harmful chemicals. Pediatrician tested and approved for daily use on newborns and infants.',
-                              style: TextStyle(
+                              widget.product?.description.isNotEmpty == true
+                                  ? widget.product!.description
+                                  : 'Gentle and nourishing formula designed to keep delicate skin soft, smooth, and hydrated all day. Enriched with natural ingredients and free from harmful chemicals. Pediatrician tested and approved for daily use on newborns and infants.',
+                              style: const TextStyle(
                                 fontSize: 14,
                                 color: AppColors.secondaryText,
                                 height: 1.7,
@@ -345,10 +382,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           Padding(
                             padding:
                                 const EdgeInsets.symmetric(horizontal: 20),
-                            child: Wrap(
+                            child: const Wrap(
                               spacing: 10,
                               runSpacing: 10,
-                              children: const [
+                              children: [
                                 _Highlight(
                                     icon: Icons.verified_outlined,
                                     label: 'Pediatrician approved'),
@@ -365,7 +402,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             ),
                           ),
 
-                          // Space so last content clears the bottom bar
                           const SizedBox(height: 32),
                         ],
                       ),
@@ -430,7 +466,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       child: SizedBox(
                         height: 50,
                         child: ElevatedButton.icon(
-                          onPressed: () {},
+                          onPressed: _addToCart,
                           icon: const Icon(Icons.shopping_bag_outlined,
                               size: 18),
                           label: const Text(

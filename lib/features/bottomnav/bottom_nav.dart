@@ -1,35 +1,30 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:babycare/app/theme/app_colors.dart';
+import 'package:babycare/core/data/app_state.dart';
 
 // ── BottomNav ─────────────────────────────────────────────────────────────────
 // Floating, frosted-glass pill navigation bar.
-// Usage (identical pattern to AppbarNav):
-//
-//   bottomNavigationBar: BottomNav(
-//     currentIndex: _tab,
-//     onTap: (i) => setState(() => _tab = i),
-//   ),
-//
-// The widget reads its own bottom safe-area inset from MediaQuery so the
-// caller never has to pass padding manually.
+// Accepts an optional [appState] to show a badge on the cart tab.
 
 class BottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final AppState? appState;
 
   const BottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.appState,
   });
 
   static const _items = [
-    _NavDef(icon: Icons.home_outlined,          activeIcon: Icons.home_rounded),
-    _NavDef(icon: Icons.grid_view_outlined,     activeIcon: Icons.grid_view_rounded),
-    _NavDef(icon: Icons.shopping_bag_outlined,  activeIcon: Icons.shopping_bag_rounded),
-    _NavDef(icon: Icons.receipt_long_outlined,  activeIcon: Icons.receipt_long_rounded),
-    _NavDef(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded),
+    _NavDef(icon: Icons.home_outlined,          activeIcon: Icons.home_rounded,          isCart: false),
+    _NavDef(icon: Icons.grid_view_outlined,     activeIcon: Icons.grid_view_rounded,     isCart: false),
+    _NavDef(icon: Icons.shopping_bag_outlined,  activeIcon: Icons.shopping_bag_rounded,  isCart: true),
+    _NavDef(icon: Icons.receipt_long_outlined,  activeIcon: Icons.receipt_long_rounded,  isCart: false),
+    _NavDef(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded,        isCart: false),
   ];
 
   @override
@@ -65,18 +60,28 @@ class BottomNav extends StatelessWidget {
                 ),
               ],
             ),
-            child: Row(
-              children: List.generate(
-                _items.length,
-                (i) => _NavItem(
-                  def: _items[i],
-                  index: i,
-                  current: currentIndex,
-                  onTap: onTap,
-                ),
-              ),
-            ),
+            child: appState != null
+                ? ListenableBuilder(
+                    listenable: appState!,
+                    builder: (_, __) => _buildRow(appState!.cartCount),
+                  )
+                : _buildRow(0),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRow(int cartCount) {
+    return Row(
+      children: List.generate(
+        _items.length,
+        (i) => _NavItem(
+          def: _items[i],
+          index: i,
+          current: currentIndex,
+          onTap: onTap,
+          badgeCount: _items[i].isCart ? cartCount : 0,
         ),
       ),
     );
@@ -88,7 +93,8 @@ class BottomNav extends StatelessWidget {
 class _NavDef {
   final IconData icon;
   final IconData activeIcon;
-  const _NavDef({required this.icon, required this.activeIcon});
+  final bool isCart;
+  const _NavDef({required this.icon, required this.activeIcon, required this.isCart});
 }
 
 // ── Item ──────────────────────────────────────────────────────────────────────
@@ -98,12 +104,14 @@ class _NavItem extends StatelessWidget {
   final int index;
   final int current;
   final ValueChanged<int> onTap;
+  final int badgeCount;
 
   const _NavItem({
     required this.def,
     required this.index,
     required this.current,
     required this.onTap,
+    this.badgeCount = 0,
   });
 
   @override
@@ -124,10 +132,39 @@ class _NavItem extends StatelessWidget {
               color: active ? AppColors.primary : Colors.transparent,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(
-              active ? def.activeIcon : def.icon,
-              size: 22,
-              color: active ? Colors.white : AppColors.secondaryText,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Center(
+                  child: Icon(
+                    active ? def.activeIcon : def.icon,
+                    size: 22,
+                    color: active ? Colors.white : AppColors.secondaryText,
+                  ),
+                ),
+                if (badgeCount > 0)
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                      decoration: const BoxDecoration(
+                        color: AppColors.error,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        badgeCount > 99 ? '99+' : '$badgeCount',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
