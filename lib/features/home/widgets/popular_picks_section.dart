@@ -19,7 +19,7 @@ class PopularPicksSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = products ?? popularPicks;
     return SizedBox(
-      height: 210,
+      height: 230,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: items.length,
@@ -28,6 +28,7 @@ class PopularPicksSection extends StatelessWidget {
           final p = items[i];
           return _PickCard(
             p: p,
+            appState: appState,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
@@ -51,8 +52,9 @@ class PopularPicksSection extends StatelessWidget {
 
 class _PickCard extends StatelessWidget {
   final Product p;
+  final AppState? appState;
   final VoidCallback onTap;
-  const _PickCard({required this.p, required this.onTap});
+  const _PickCard({required this.p, required this.onTap, this.appState});
 
   @override
   Widget build(BuildContext context) {
@@ -141,13 +143,42 @@ class _PickCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      p.formattedPrice,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.text,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            p.formattedPrice,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.text,
+                            ),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            appState?.addToCart(p);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('${p.name} added to cart'),
+                                duration: const Duration(seconds: 2),
+                                backgroundColor: AppColors.primary,
+                              ),
+                            );
+                          },
+                          child: Container(
+                            width: 26,
+                            height: 26,
+                            decoration: const BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle),
+                            child: const Icon(Icons.add_rounded,
+                                color: AppColors.surface, size: 14),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

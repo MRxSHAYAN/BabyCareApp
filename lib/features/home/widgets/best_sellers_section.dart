@@ -193,14 +193,26 @@ class _ProductCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: const BoxDecoration(
-                              color: AppColors.primary,
-                              shape: BoxShape.circle),
-                          child: const Icon(Icons.add_rounded,
-                              color: AppColors.surface, size: 16),
+                        GestureDetector(
+                          onTap: () {
+                            appState?.addToCart(p);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('${p.name} added to cart'),
+                                duration: const Duration(seconds: 2),
+                                backgroundColor: AppColors.primary,
+                              ),
+                            );
+                          },
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: const BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle),
+                            child: const Icon(Icons.add_rounded,
+                                color: AppColors.surface, size: 16),
+                          ),
                         ),
                       ],
                     ),

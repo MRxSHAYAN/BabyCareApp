@@ -12,9 +12,14 @@ class SearchScreen extends StatelessWidget {
 
   List<Product> get _results {
     final q = query.toLowerCase();
+    if (q == 'sale') {
+      return allProducts.where((p) => p.discountPercent > 0).toList();
+    }
     return allProducts.where((p) {
       return p.name.toLowerCase().contains(q) ||
-          p.brand.toLowerCase().contains(q);
+          p.brand.toLowerCase().contains(q) ||
+          p.category.toLowerCase().contains(q) ||
+          p.description.toLowerCase().contains(q);
     }).toList();
   }
 

@@ -25,7 +25,7 @@ const _banners = [
     imageUrl:
         'https://images.pexels.com/photos/3737589/pexels-photo-3737589.jpeg'
         '?auto=compress&cs=tinysrgb&w=600',
-    bg: AppColors.primary,         // brand blue
+    bg: AppColors.primary,
   ),
   _Banner(
     tag: '15% OFF',
@@ -34,7 +34,7 @@ const _banners = [
     imageUrl:
         'https://images.pexels.com/photos/4465124/pexels-photo-4465124.jpeg'
         '?auto=compress&cs=tinysrgb&w=600',
-    bg: AppColors.primaryDark,     // deeper blue — still on-brand
+    bg: AppColors.primaryDark,
   ),
   _Banner(
     tag: 'NEW IN',
@@ -43,7 +43,7 @@ const _banners = [
     imageUrl:
         'https://images.pexels.com/photos/3662667/pexels-photo-3662667.jpeg'
         '?auto=compress&cs=tinysrgb&w=600',
-    bg: Color(0xFF1E3A5F),         // dark navy — same family, clearly different
+    bg: Color(0xFF1E3A5F),
   ),
 ];
 
@@ -66,46 +66,62 @@ class _FeatureProductState extends State<FeatureProduct> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        SizedBox(
-          height: 185,
-          child: PageView.builder(
-            controller: _controller,
-            itemCount: _banners.length,
-            onPageChanged: (i) => setState(() => _page = i),
-            itemBuilder: (_, i) => _BannerCard(banner: _banners[i]),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(_banners.length, (i) {
-            final active = i == _page;
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              width: active ? 20 : 6,
-              height: 6,
-              decoration: BoxDecoration(
-                color: active ? AppColors.primary : AppColors.border,
-                borderRadius: BorderRadius.circular(3),
+    // Use LayoutBuilder so the banner height is always based on actual width.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Height = width / 2.0 — wide enough to fit all content comfortably.
+        final bannerHeight = constraints.maxWidth / 2.0;
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: bannerHeight,
+              child: PageView.builder(
+                controller: _controller,
+                itemCount: _banners.length,
+                onPageChanged: (i) => setState(() => _page = i),
+                itemBuilder: (_, i) => _BannerCard(
+                  banner: _banners[i],
+                  height: bannerHeight,
+                ),
               ),
-            );
-          }),
-        ),
-      ],
+            ),
+            const SizedBox(height: 12),
+            // Dot indicators
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(_banners.length, (i) {
+                final active = i == _page;
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: active ? 20 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: active ? AppColors.primary : AppColors.border,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                );
+              }),
+            ),
+          ],
+        );
+      },
     );
   }
 }
 
 class _BannerCard extends StatelessWidget {
   final _Banner banner;
-  const _BannerCard({required this.banner});
+  final double height;
+
+  const _BannerCard({required this.banner, required this.height});
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      height: height,
       margin: const EdgeInsets.symmetric(horizontal: 1),
       clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
@@ -113,58 +129,73 @@ class _BannerCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // ── Left content ──────────────────────────
+          // ── Left: text content ─────────────────────────────────────────────
           Expanded(
-            flex: 11,
+            flex: 55,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 8, 20),
+              padding: const EdgeInsets.fromLTRB(18, 16, 8, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Discount tag
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      banner.tag,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.3,
+                  // Tag pill
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        banner.tag,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.3,
+                        ),
                       ),
                     ),
                   ),
-                  const Spacer(),
-                  // Headline
-                  Text(
-                    banner.headline,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      height: 1.25,
-                      letterSpacing: -0.3,
-                    ),
+
+                  // Headline + sub
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        banner.headline,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          height: 1.25,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        banner.sub,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.72),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    banner.sub,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.72),
-                      fontSize: 11,
-                    ),
-                  ),
-                  const Spacer(),
-                  // CTA
+
+                  // Shop Now button
                   SizedBox(
-                    height: 34,
+                    height: 32,
                     child: ElevatedButton(
                       onPressed: () {},
                       style: ElevatedButton.styleFrom(
@@ -172,11 +203,14 @@ class _BannerCard extends StatelessWidget {
                         foregroundColor: banner.bg,
                         elevation: 0,
                         padding:
-                            const EdgeInsets.symmetric(horizontal: 16),
+                            const EdgeInsets.symmetric(horizontal: 14),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         textStyle: const TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.w700),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       child: const Text('Shop Now'),
                     ),
@@ -186,24 +220,26 @@ class _BannerCard extends StatelessWidget {
             ),
           ),
 
-          // ── Right image ───────────────────────────
+          // ── Right: product image ───────────────────────────────────────────
           Expanded(
-            flex: 9,
+            flex: 45,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(0, 14, 14, 14),
+              padding: const EdgeInsets.fromLTRB(0, 12, 12, 12),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(14),
                 child: Image.network(
                   banner.imageUrl,
                   fit: BoxFit.cover,
-                  height: double.infinity,
                   errorBuilder: (_, __, ___) => Container(
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(Icons.inventory_2_outlined,
-                        color: Colors.white38, size: 36),
+                    child: const Icon(
+                      Icons.child_care_rounded,
+                      color: Colors.white38,
+                      size: 36,
+                    ),
                   ),
                 ),
               ),

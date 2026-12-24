@@ -15,6 +15,7 @@ import 'package:babycare/features/home/widgets/popular_picks_section.dart';
 import 'package:babycare/features/home/widgets/search_bar_widget.dart';
 import 'package:babycare/features/orders/orders_screen.dart';
 import 'package:babycare/features/profile/profile_screen.dart';
+import 'package:babycare/features/search/search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -49,9 +50,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (!mounted) return;
 
+    // Always use local allProducts as base; append API products after local ones.
     if (products.isNotEmpty) {
       setState(() => _apiProducts = products);
     }
+    // If API fails or returns nothing, _apiProducts stays empty and local data is used.
 
     if (user != null) {
       _profileNotifier.save(user);
@@ -76,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
           index: _tab,
           children: [
             _HomePage(appState: _appState, apiProducts: _apiProducts),
-            const CategoriesScreen(),
+            CategoriesScreen(appState: _appState),
             CartScreen(appState: _appState),
             const OrdersScreen(),
             ProfileScreen(notifier: _profileNotifier),
@@ -124,12 +127,10 @@ class _HomePageState extends State<_HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    // Use API products when available, otherwise fall back to local data.
-    final basePopular = widget.apiProducts.isNotEmpty
-        ? widget.apiProducts.take(5).toList()
-        : popularPicks;
+    // Always use local data as base; append API products to best sellers only.
+    final basePopular = popularPicks;
     final baseBestSellers = widget.apiProducts.isNotEmpty
-        ? widget.apiProducts.skip(5).take(6).toList()
+        ? [...bestSellers, ...widget.apiProducts]
         : bestSellers;
 
     final filteredPopular = _filter(basePopular);
@@ -332,6 +333,63 @@ class _GreetingSection extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           SearchBarWidget(appState: appState),
+          const SizedBox(height: 14),
+          // Quick-tag chips
+          SizedBox(
+            height: 32,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                _QuickChip(
+                  icon: Icons.fiber_new,
+                  label: 'New Arrivals',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => SearchScreen(
+                          query: 'new', appState: appState),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _QuickChip(
+                  icon: Icons.trending_up,
+                  label: 'Best Sellers',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => SearchScreen(
+                          query: 'best', appState: appState),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _QuickChip(
+                  icon: Icons.local_offer,
+                  label: 'On Sale',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => SearchScreen(
+                          query: 'sale', appState: appState),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _QuickChip(
+                  icon: Icons.eco,
+                  label: 'Organic',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => SearchScreen(
+                          query: 'organic', appState: appState),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -378,6 +436,44 @@ class _SectionHeader extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+// ── Quick-tag chip ─────────────────────────────────────────────────────────────
+
+class _QuickChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _QuickChip({required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: AppColors.primaryLight,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 13, color: AppColors.primary),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

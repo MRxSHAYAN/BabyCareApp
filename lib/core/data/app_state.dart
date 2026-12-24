@@ -15,7 +15,14 @@ class CartItem {
 // Owned by HomeScreen and passed down to screens that need it.
 class AppState extends ChangeNotifier {
   final List<CartItem> cartItems = [];
-  final List<Product> wishlistItems = [];
+
+  // Pre-load 4 sample wishlist items so the wishlist tab is never empty on first launch.
+  final List<Product> wishlistItems = [
+    allProducts.firstWhere((p) => p.id == 'p013'), // Baby Skincare Gift Set
+    allProducts.firstWhere((p) => p.id == 'p016'), // Gentle Nourishing Lotion
+    allProducts.firstWhere((p) => p.id == 'p009'), // Plush Teddy Bear
+    allProducts.firstWhere((p) => p.id == 'p021'), // Baby Sleeping Blanket
+  ];
 
   // ── Cart ──────────────────────────────────────────────────────────────────
 
