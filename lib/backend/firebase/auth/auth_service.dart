@@ -1,81 +1,95 @@
-// lib/backend/firebase/auth/auth_service.dart
-//
-// Firebase Authentication service — stub only.
-// No Firebase packages are installed yet.
-// When you run `flutterfire configure` and add firebase_auth to pubspec.yaml,
-// implement each method body using the Firebase SDK calls shown in the comments.
-//
-// Firestore user document schema (collection: users)
-// ──────────────────────────────────────────────────
-// Document ID : Firebase Auth UID  (e.g. "xK9mLp2QrT...")
-//
-// {
-//   "uid"          : String   — matches the document ID
-//   "fullName"     : String
-//   "username"     : String
-//   "email"        : String
-//   "phone"        : String   — E.164 format e.g. "+923001234567"
-//   "photoUrl"     : String?  — Firebase Storage download URL
-//   "dateOfBirth"  : String?  — stored as "15 Mar 1992"
-//   "gender"       : String?  — "Male" | "Female" | "Other" | "Prefer not to say"
-//   "address"      : String?
-//   "city"         : String?
-//   "postalCode"   : String?
-//   "country"      : String?
-//   "createdAt"    : Timestamp
-//   "updatedAt"    : Timestamp
-// }
+// Firebase Auth — connect by running `flutterfire configure` then
+// adding firebase_auth + firebase_core to pubspec.yaml.
+
+// import 'package:firebase_auth/firebase_auth.dart';
+// import 'package:babycare/backend/firebase/firestore/user_service.dart';
+// import 'package:babycare/core/data/profile.dart';
 
 class AuthService {
-  // Sign in with email and password.
-  // Firebase: FirebaseAuth.instance.signInWithEmailAndPassword(email, password)
+  // final _auth = FirebaseAuth.instance;
+
   Future<AuthResult> signIn(String email, String password) async {
-    throw UnimplementedError('Connect Firebase Auth first.');
+    // try {
+    //   final c = await _auth.signInWithEmailAndPassword(
+    //       email: email.trim(), password: password);
+    //   return AuthResult.ok(c.user!.uid);
+    // } on FirebaseAuthException catch (e) {
+    //   return AuthResult.error(_msg(e.code));
+    // }
+    return AuthResult.ok('stub-uid');
   }
 
-  // Register a new user.
-  // Firebase: FirebaseAuth.instance.createUserWithEmailAndPassword(email, password)
-  //           then write the user document to Firestore via UserService.
   Future<AuthResult> register({
     required String fullName,
     required String phone,
     required String email,
     required String password,
   }) async {
-    throw UnimplementedError('Connect Firebase Auth first.');
+    // try {
+    //   final c = await _auth.createUserWithEmailAndPassword(
+    //       email: email.trim(), password: password);
+    //   await UserService().saveUser(c.user!.uid, UserProfile(
+    //     fullName: fullName, username: email.split('@').first,
+    //     email: email, phone: phone,
+    //   ));
+    //   return AuthResult.ok(c.user!.uid);
+    // } on FirebaseAuthException catch (e) {
+    //   return AuthResult.error(_msg(e.code));
+    // }
+    return AuthResult.ok('stub-uid');
   }
 
-  // Send a phone OTP for verification.
-  // Firebase: FirebaseAuth.instance.verifyPhoneNumber(
-  //             phoneNumber: phone,
-  //             verificationCompleted: ...,
-  //             verificationFailed: ...,
-  //             codeSent: (verificationId, resendToken) { ... },
-  //             codeAutoRetrievalTimeout: ...,
-  //           )
-  Future<void> sendPhoneOtp(String phoneNumber) async {
-    throw UnimplementedError('Connect Firebase Auth first.');
+  Future<void> sendPhoneOtp({
+    required String phoneNumber,
+    required void Function(String vId) onCodeSent,
+    required void Function(String error) onError,
+  }) async {
+    // await _auth.verifyPhoneNumber(
+    //   phoneNumber: phoneNumber,
+    //   verificationCompleted: (c) => _auth.signInWithCredential(c),
+    //   verificationFailed: (e) => onError(_msg(e.code)),
+    //   codeSent: (vId, _) => onCodeSent(vId),
+    //   codeAutoRetrievalTimeout: (_) {},
+    // );
+    onCodeSent('stub-vId');
   }
 
-  // Verify the OTP the user typed in and return the credential.
-  // Firebase: PhoneAuthProvider.credential(verificationId, smsCode)
-  //           then FirebaseAuth.instance.signInWithCredential(credential)
-  Future<AuthResult> verifyPhoneOtp(String verificationId, String smsCode) async {
-    throw UnimplementedError('Connect Firebase Auth first.');
+  Future<AuthResult> verifyPhoneOtp(String vId, String smsCode) async {
+    // try {
+    //   final c = PhoneAuthProvider.credential(
+    //       verificationId: vId, smsCode: smsCode);
+    //   final r = await _auth.signInWithCredential(c);
+    //   return AuthResult.ok(r.user!.uid);
+    // } on FirebaseAuthException catch (e) {
+    //   return AuthResult.error(_msg(e.code));
+    // }
+    return AuthResult.ok('stub-uid');
   }
 
-  // Sign out the current user.
-  // Firebase: FirebaseAuth.instance.signOut()
   Future<void> signOut() async {
-    throw UnimplementedError('Connect Firebase Auth first.');
+    // await _auth.signOut();
   }
 
-  // Returns the currently signed-in user UID, or null if not signed in.
-  // Firebase: FirebaseAuth.instance.currentUser?.uid
   String? get currentUserId => null;
+  // String? get currentUserId => _auth.currentUser?.uid;
+
+  // Stream<User?> get authStateChanges => _auth.authStateChanges();
+
+  // ignore: unused_element
+  String _msg(String code) {
+    switch (code) {
+      case 'user-not-found':            return 'No account found with this email.';
+      case 'wrong-password':            return 'Incorrect password.';
+      case 'email-already-in-use':      return 'This email is already registered.';
+      case 'weak-password':             return 'Password must be at least 6 characters.';
+      case 'invalid-email':             return 'Enter a valid email address.';
+      case 'too-many-requests':         return 'Too many attempts. Try again later.';
+      case 'invalid-verification-code': return 'The OTP you entered is incorrect.';
+      default:                          return 'Something went wrong. Try again.';
+    }
+  }
 }
 
-// Result returned by sign-in and register calls.
 class AuthResult {
   final bool success;
   final String? uid;

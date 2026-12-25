@@ -1,59 +1,51 @@
-// lib/backend/firebase/firestore/user_service.dart
-//
-// Firestore user profile service — stub only.
-// No Firebase packages are installed yet.
-//
-// Firestore collection : users
-// Document ID          : Firebase Auth UID
-//
-// Schema
-// ──────
-// Field         Type        Required   Notes
-// uid           String      yes        same as document ID
-// fullName      String      yes
-// username      String      yes
-// email         String      yes
-// phone         String      yes        E.164 format
-// photoUrl      String      no         Firebase Storage download URL
-// dateOfBirth   String      no         e.g. "15 Mar 1992"
-// gender        String      no         "Male" | "Female" | "Other" | "Prefer not to say"
-// address       String      no
-// city          String      no
-// postalCode    String      no
-// country       String      no
-// createdAt     Timestamp   yes        set once on registration
-// updatedAt     Timestamp   yes        set on every profile update
+// Firestore users collection.
+// Uncomment Firebase lines after `flutterfire configure`.
 
+// import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:babycare/core/data/profile.dart';
 
 class UserService {
-  // Load the user document from Firestore and return a UserProfile.
-  // Firebase:
-  //   final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
-  //   return UserProfile(fullName: doc['fullName'], ...);
+  // final _col = FirebaseFirestore.instance.collection('users');
+
   Future<UserProfile?> getUser(String uid) async {
-    throw UnimplementedError('Connect Firestore first.');
+    // final doc = await _col.doc(uid).get();
+    // if (!doc.exists) return null;
+    // final d = doc.data()!;
+    // return UserProfile(
+    //   fullName: d['fullName'] ?? '', username: d['username'] ?? '',
+    //   email: d['email'] ?? '',       phone: d['phone'] ?? '',
+    //   dateOfBirth: d['dateOfBirth'] ?? '', gender: d['gender'] ?? '',
+    //   address: d['address'] ?? '',   city: d['city'] ?? '',
+    //   postalCode: d['postalCode'] ?? '', country: d['country'] ?? '',
+    //   networkImageUrl: d['photoUrl'],
+    // );
+    return null;
   }
 
-  // Write or overwrite the user document in Firestore.
-  // Firebase:
-  //   await FirebaseFirestore.instance.collection('users').doc(uid).set({
-  //     'fullName'  : profile.fullName,
-  //     'username'  : profile.username,
-  //     'email'     : profile.email,
-  //     'phone'     : profile.phone,
-  //     'photoUrl'  : profile.networkImageUrl,
-  //     'updatedAt' : FieldValue.serverTimestamp(),
-  //     ...
-  //   }, SetOptions(merge: true));
-  Future<void> saveUser(String uid, UserProfile profile) async {
-    throw UnimplementedError('Connect Firestore first.');
+  Future<void> saveUser(String uid, UserProfile p) async {
+    // await _col.doc(uid).set({
+    //   'uid': uid, 'fullName': p.fullName, 'username': p.username,
+    //   'email': p.email, 'phone': p.phone,
+    //   'dateOfBirth': p.dateOfBirth, 'gender': p.gender,
+    //   'address': p.address, 'city': p.city,
+    //   'postalCode': p.postalCode, 'country': p.country,
+    //   'photoUrl': p.networkImageUrl,
+    //   'updatedAt': FieldValue.serverTimestamp(),
+    //   'createdAt': FieldValue.serverTimestamp(),
+    // }, SetOptions(merge: true));
   }
 
-  // Delete the user document (called when the account is deleted).
-  // Firebase:
-  //   await FirebaseFirestore.instance.collection('users').doc(uid).delete();
   Future<void> deleteUser(String uid) async {
-    throw UnimplementedError('Connect Firestore first.');
+    // await _col.doc(uid).delete();
   }
+
+  // Stream<UserProfile?> watchUser(String uid) => _col.doc(uid).snapshots().map((doc) {
+  //   if (!doc.exists) return null;
+  //   final d = doc.data()!;
+  //   return UserProfile(
+  //     fullName: d['fullName'] ?? '', username: d['username'] ?? '',
+  //     email: d['email'] ?? '',       phone: d['phone'] ?? '',
+  //     networkImageUrl: d['photoUrl'],
+  //   );
+  // });
 }

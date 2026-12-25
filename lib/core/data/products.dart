@@ -86,75 +86,71 @@ const List<Product> allProducts = [
 
   Product(
     id: 'p001',
-    name: 'Soft Cotton Baby Romper',
-    brand: "CARTER'S",
+    name: 'Organic Cotton Two-Way Zip Sleepsuit',
+    brand: "BURT'S BEES BABY",
     category: Category.clothing,
     size: '0–3 months',
     description:
-        'Ultra-soft 100% cotton romper with snap closures for easy dressing. '
-        'Machine washable, pre-shrunk fabric. Gentle on newborn skin.',
-    price: 1200,
-    originalPrice: 1500,
-    rating: 4.8,
-    reviewCount: 312,
+        'GOTS-certified combed organic cotton footed romper with diagonal '
+        'two-way zipper for easy nighttime diaper changes and fold-over mitts.',
+    price: 2200,
+    originalPrice: 2600,
+    rating: 4.9,
+    reviewCount: 342,
     imageUrl:
-        'https://images.pexels.com/photos/35537/child-children-girl-happy.jpg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/F3E8FF/4C1D95.png?text=Organic+Cotton%0AZip+Sleepsuit',
     cardBg: AppColors.catClothing,
   ),
 
   Product(
     id: 'p002',
-    name: 'Organic Cotton Sleep Suit',
-    brand: 'MOTHERCARE',
+    name: 'Bamboo Long-Sleeve Bodysuit (3-Pack)',
+    brand: "CARTER'S",
     category: Category.clothing,
     size: '3–6 months',
     description:
-        'GOTS-certified organic cotton sleepsuit with built-in scratch mitts. '
-        'Anti-pilling finish stays soft wash after wash.',
-    price: 1650,
+        'Breathable bamboo-viscose bodysuits with lap shoulders and nickel-free '
+        'snaps. Naturally thermo-regulating for sensitive newborn skin.',
+    price: 1850,
     rating: 4.7,
-    reviewCount: 198,
+    reviewCount: 215,
     imageUrl:
-        'https://images.pexels.com/photos/35537/child-children-girl-happy.jpg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/F3E8FF/4C1D95.png?text=Bamboo+Bodysuit%0A(3-Pack)',
     cardBg: AppColors.catClothing,
   ),
 
   Product(
     id: 'p003',
-    name: 'Fleece Hooded Baby Jacket',
-    brand: 'H&M',
+    name: '1.0 TOG Breathable Muslin Sleep Sack',
+    brand: 'HALO',
     category: Category.clothing,
-    size: '6–9 months',
+    size: '6–18 months',
     description:
-        'Warm and lightweight fleece jacket with full-zip front and hood. '
-        'Side pockets, contrast colour lining, machine washable.',
-    price: 1900,
-    originalPrice: 2400,
-    rating: 4.6,
-    reviewCount: 145,
+        'Hip-healthy wearable blanket with wide leg room and inverted zipper '
+        'for safe, blanket-free crib sleep. Machine washable.',
+    price: 3900,
+    originalPrice: 4500,
+    rating: 4.8,
+    reviewCount: 196,
     imageUrl:
-        'https://images.pexels.com/photos/35537/child-children-girl-happy.jpg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/F3E8FF/4C1D95.png?text=Muslin+Sleep%0ASack+1.0+TOG',
     cardBg: AppColors.catClothing,
   ),
 
   Product(
     id: 'p004',
-    name: 'Knit Baby Mittens & Booties Set',
-    brand: 'NEXT',
+    name: 'Scratch-Free Mittens & Beanie Set',
+    brand: 'MOTHERCARE',
     category: Category.clothing,
     size: 'Newborn',
     description:
-        'Matching set of soft knit mittens and booties with elasticated cuffs. '
-        'Keeps tiny fingers and toes warm.',
-    price: 580,
-    rating: 4.5,
-    reviewCount: 89,
+        'Soft interlocking cotton newborn hat and elasticized scratch mittens '
+        'that stay put to protect delicate facial skin.',
+    price: 680,
+    rating: 4.6,
+    reviewCount: 112,
     imageUrl:
-        'https://images.pexels.com/photos/35537/child-children-girl-happy.jpg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/F3E8FF/4C1D95.png?text=Mittens+%26%0ABeanie+Set',
     cardBg: AppColors.catClothing,
   ),
 
@@ -162,75 +158,72 @@ const List<Product> allProducts = [
 
   Product(
     id: 'p005',
-    name: 'Anti-Colic Feeding Bottle',
-    brand: 'PHILIPS AVENT',
+    name: 'Anti-Colic Glass Baby Bottle (240 ml)',
+    brand: "DR. BROWN'S",
     category: Category.feeding,
-    size: '260 ml',
+    size: '240 ml',
     description:
-        'AirFree vent keeps nipple full of milk, reducing colic and discomfort. '
-        'BPA-free, wide neck for easy cleaning. Dishwasher safe.',
-    price: 1450,
-    originalPrice: 1700,
+        'Borosilicate glass bottle with internal vent system to reduce gas, '
+        'colic, and reflux. Slow-flow silicone nipple, BPA-free.',
+    price: 2450,
+    originalPrice: 2800,
     rating: 4.9,
-    reviewCount: 524,
+    reviewCount: 528,
     imageUrl:
-        'https://images.pexels.com/photos/3662667/pexels-photo-3662667.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/FEF3C7/92400E.png?text=Anti-Colic+Glass%0ABottle+240ml',
     cardBg: AppColors.catFeeding,
   ),
 
   Product(
     id: 'p006',
-    name: 'Infant Formula Stage 1',
-    brand: 'NAN',
+    name: 'UV-C Portable Bottle Sterilizer',
+    brand: 'PHILIPS AVENT',
     category: Category.feeding,
-    size: '400 g',
+    size: 'Universal',
     description:
-        'Complete nutrition for newborns from 0–6 months. '
-        'Enriched with DHA, ARA, and prebiotics to support brain and immune development.',
-    price: 2200,
-    originalPrice: 2500,
+        'Cordless 3-minute sterilization cycle eliminating 99.9% of bacteria '
+        'on nipples, pacifiers, and teething rings.',
+    price: 11500,
+    originalPrice: 13200,
     rating: 4.7,
-    reviewCount: 387,
+    reviewCount: 158,
     imageUrl:
-        'https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/FEF3C7/92400E.png?text=UV-C+Bottle%0ASterilizer',
     cardBg: AppColors.catFeeding,
   ),
 
   Product(
     id: 'p007',
-    name: 'Silicone Feeding Spoon Set',
-    brand: 'CHICCO',
+    name: 'Food-Grade Silicone Suction Plate & Spoon',
+    brand: 'EZPZ',
     category: Category.feeding,
-    size: '4 pcs',
+    size: '6+ months',
     description:
-        'Soft-tip silicone spoons with ergonomic handle. '
-        'Heat-sensitive colour change signals food is too hot. BPA-free.',
-    price: 650,
-    rating: 4.6,
+        'Mat-base divided plate that grips highchair trays to prevent spills. '
+        'Includes soft-tip training spoon; dishwasher safe.',
+    price: 2900,
+    rating: 4.7,
     reviewCount: 203,
     imageUrl:
-        'https://images.pexels.com/photos/3737589/pexels-photo-3737589.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/FEF3C7/92400E.png?text=Silicone+Plate%0A%26+Spoon',
     cardBg: AppColors.catFeeding,
   ),
 
   Product(
     id: 'p008',
-    name: 'Baby Fruit Puree Pouch',
-    brand: 'HEINZ',
+    name: 'Digital Bottle Warmer & Defroster',
+    brand: 'TOMMEE TIPPEE',
     category: Category.feeding,
-    size: '120 g × 4',
+    size: 'Universal',
     description:
-        'No added sugar or salt. First-stage puree blend of apple, pear, '
-        'and banana. Recyclable pouch, resealable cap.',
-    price: 480,
-    rating: 4.4,
-    reviewCount: 167,
+        'Gentle water-bath warming preserves breastmilk nutrients without '
+        'hotspots. Auto shut-off timer and keep-warm setting.',
+    price: 5400,
+    originalPrice: 6200,
+    rating: 4.6,
+    reviewCount: 184,
     imageUrl:
-        'https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/FEF3C7/92400E.png?text=Digital+Bottle%0AWarmer',
     cardBg: AppColors.catFeeding,
   ),
 
@@ -238,174 +231,163 @@ const List<Product> allProducts = [
 
   Product(
     id: 'p009',
-    name: 'Plush Teddy Bear',
-    brand: 'JELLYCAT',
+    name: 'Food-Grade Silicone Teething Rings (3-Pack)',
+    brand: 'NUBY',
     category: Category.toys,
-    size: '30 cm',
+    size: '3+ months',
     description:
-        'Incredibly soft plush bear with embroidered features. '
-        'Suitable from birth. Surface washable. No loose parts or button eyes.',
-    price: 1800,
-    originalPrice: 2200,
-    rating: 4.9,
-    reviewCount: 641,
+        'Textured multi-surface silicone teethers designed to soothe sore gums. '
+        'Freezer-safe, easy-grip rings, 100% BPA-free.',
+    price: 1250,
+    originalPrice: 1500,
+    rating: 4.8,
+    reviewCount: 319,
     imageUrl:
-        'https://images.pexels.com/photos/3662667/pexels-photo-3662667.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/FCE7F3/9D174D.png?text=Silicone+Teething%0ARings+(3-Pack)',
     cardBg: AppColors.catToys,
   ),
 
   Product(
     id: 'p010',
-    name: 'Baby Activity Gym',
+    name: 'Sensory Tummy Time Activity Gym',
     brand: 'TINY LOVE',
     category: Category.toys,
     size: '0–12 months',
     description:
-        'Foldable play mat with 5 hanging toys, mirror, and crinkle book. '
-        'Stimulates tummy time and sensory development. Machine-washable mat.',
-    price: 3500,
-    originalPrice: 4200,
+        'Foldable play mat with 5 detachable sensory toys, safe mirror, and '
+        'crinkle book to build neck and core strength.',
+    price: 3800,
+    originalPrice: 4400,
     rating: 4.8,
     reviewCount: 298,
     imageUrl:
-        'https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/FCE7F3/9D174D.png?text=Tummy+Time%0AActivity+Gym',
     cardBg: AppColors.catToys,
   ),
 
   Product(
     id: 'p011',
-    name: 'Soft Rattle Set',
+    name: 'High-Contrast Newborn Rattle Set',
     brand: 'FISHER-PRICE',
     category: Category.toys,
-    size: '3 pcs',
+    size: '0–6 months',
     description:
-        'Three high-contrast rattles in different shapes and textures. '
-        'Gentle sound levels safe for newborn hearing. BPA-free materials.',
-    price: 1100,
+        'Black-and-white visual stimulation rattles with gentle chimes safe '
+        'for infant hearing. Lightweight ergonomic grip.',
+    price: 1150,
     rating: 4.7,
     reviewCount: 412,
     imageUrl:
-        'https://images.pexels.com/photos/3662667/pexels-photo-3662667.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/FCE7F3/9D174D.png?text=High-Contrast%0ARattle+Set',
     cardBg: AppColors.catToys,
   ),
 
   Product(
     id: 'p012',
-    name: 'Wooden Shape Sorter',
-    brand: 'MELISSA & DOUG',
+    name: 'Natural Rubber Teething Toy',
+    brand: 'SOPHIE LA GIRAFE',
     category: Category.toys,
-    size: '12+ months',
+    size: '0+ months',
     description:
-        'Solid wood shape sorter with 9 chunky shapes. '
-        'Builds problem-solving and fine motor skills. '
-        'Non-toxic, water-based paint finish.',
-    price: 2100,
-    originalPrice: 2500,
-    rating: 4.8,
-    reviewCount: 183,
+        '100% natural Hevea rubber teether painted with food-grade pigments. '
+        'Soft squeaker encourages auditory awareness.',
+    price: 3400,
+    originalPrice: 3900,
+    rating: 4.9,
+    reviewCount: 487,
     imageUrl:
-        'https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/FCE7F3/9D174D.png?text=Natural+Rubber%0ATeething+Toy',
     cardBg: AppColors.catToys,
   ),
 
-  // ── Baby Care ─────────────────────────────────────────────────────────────
+  // ── Baby Care & Healthcare ────────────────────────────────────────────────
 
   Product(
     id: 'p013',
-    name: 'Baby Skincare Gift Set',
-    brand: "JOHNSON'S",
+    name: 'Non-Contact Forehead Thermometer',
+    brand: 'BRAUN',
     category: Category.care,
-    size: '5-piece set',
+    size: '0+ months',
     description:
-        'Complete newborn care kit: baby wash, lotion, shampoo, powder, and oil. '
-        'Paediatrician tested, hypoallergenic, free from parabens and dyes.',
-    price: 2800,
-    originalPrice: 3400,
+        '1-second infrared fever scan with color-coded backlit display, '
+        'silent night mode, and 30-reading memory.',
+    price: 6400,
+    originalPrice: 7200,
     rating: 4.9,
-    reviewCount: 756,
+    reviewCount: 542,
     imageUrl:
-        'https://images.pexels.com/photos/3737589/pexels-photo-3737589.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/DCFCE7/166534.png?text=Forehead%0AThermometer',
     cardBg: AppColors.catCare,
   ),
 
   Product(
     id: 'p014',
-    name: 'Sensitive Baby Wet Wipes',
-    brand: 'HUGGIES',
+    name: 'Electric Nasal Aspirator',
+    brand: 'FRIDA BABY',
     category: Category.care,
-    size: '80 sheets',
+    size: '0–3 years',
     description:
-        'Fragrance-free, alcohol-free wipes with aloe vera and vitamin E. '
-        'Dermatologically tested for newborn skin. Resealable pack.',
-    price: 750,
-    originalPrice: 900,
-    rating: 4.8,
-    reviewCount: 892,
+        'Hospital-grade whisper-quiet suction with 3 silicone tips, '
+        'BPA-free collection cup, and dishwasher-safe parts.',
+    price: 4950,
+    originalPrice: 5600,
+    rating: 4.7,
+    reviewCount: 318,
     imageUrl:
-        'https://images.pexels.com/photos/5938567/pexels-photo-5938567.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/DCFCE7/166534.png?text=Electric+Nasal%0AAspirator',
     cardBg: AppColors.catCare,
   ),
 
   Product(
     id: 'p015',
-    name: 'Newborn Diapers',
-    brand: 'PAMPERS',
+    name: 'Rounded-Tip Baby Nail Care Kit',
+    brand: 'PIGEON',
     category: Category.care,
-    size: '36 pcs · NB',
+    size: '0–24 months',
     description:
-        'Ultra-thin with up to 12-hour dryness. Wetness indicator strip turns '
-        'blue when wet. Soft stretch side panels fit snugly without chafing.',
-    price: 1850,
-    originalPrice: 2050,
-    rating: 4.9,
-    reviewCount: 1204,
+        '4-piece grooming set with curved safety scissors, clippers, '
+        'glass file, and protective travel case.',
+    price: 1650,
+    originalPrice: 1950,
+    rating: 4.7,
+    reviewCount: 129,
     imageUrl:
-        'https://images.pexels.com/photos/3662667/pexels-photo-3662667.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/DCFCE7/166534.png?text=Baby+Nail%0ACare+Kit',
     cardBg: AppColors.catCare,
   ),
 
   Product(
     id: 'p016',
-    name: 'Gentle Nourishing Lotion',
-    brand: 'MUSTELA',
+    name: 'Zinc Oxide Diaper Rash Barrier Cream',
+    brand: "BOUDREAUX'S",
     category: Category.care,
-    size: '300 ml',
+    size: '113 g',
     description:
-        'Clinically proven to reduce dry skin by 97% in 7 days. '
-        'Fragrance-free, 99% naturally derived ingredients. '
-        'Safe from first day of life.',
-    price: 1950,
-    rating: 4.8,
-    reviewCount: 437,
+        'Fragrance-free 40% zinc oxide paste that soothes redness on contact '
+        'and seals out wetness overnight.',
+    price: 1850,
+    rating: 4.9,
+    reviewCount: 612,
     imageUrl:
-        'https://images.pexels.com/photos/6621462/pexels-photo-6621462.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/DCFCE7/166534.png?text=Diaper+Rash%0ABarrier+Cream',
     cardBg: AppColors.catCare,
   ),
 
   Product(
     id: 'p017',
-    name: 'Tear-Free Baby Shampoo',
-    brand: 'AVEENO',
+    name: '99% Water Sensitive Baby Wipes (6-Pack)',
+    brand: 'WATERWIPES',
     category: Category.care,
-    size: '354 ml',
+    size: '360 wipes',
     description:
-        'Lightly-scented oat-enriched formula. No tears promise. '
-        'Sulfate-free, dermatologist recommended for sensitive scalps.',
-    price: 1650,
-    originalPrice: 1900,
-    rating: 4.7,
-    reviewCount: 318,
+        'Plant-based biodegradable wipes formulated for eczema-prone and '
+        'newborn skin with zero artificial fragrance.',
+    price: 3600,
+    originalPrice: 4100,
+    rating: 4.8,
+    reviewCount: 489,
     imageUrl:
-        'https://images.pexels.com/photos/4465124/pexels-photo-4465124.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/DCFCE7/166534.png?text=99%25+Water%0ABaby+Wipes',
     cardBg: AppColors.catCare,
   ),
 
@@ -413,59 +395,54 @@ const List<Product> allProducts = [
 
   Product(
     id: 'p018',
-    name: 'Foldable Baby Stroller',
-    brand: 'CHICCO',
+    name: 'Ultra-Compact Cabin Stroller',
+    brand: 'BUGABOO',
     category: Category.strollers,
-    size: 'Up to 15 kg',
+    size: '6 months–22 kg',
     description:
-        'Compact one-hand fold. Reversible seat, extendable canopy with UPF 50+. '
-        'All-terrain wheels, front suspension. Carry weight: 7.4 kg.',
-    price: 24000,
-    originalPrice: 28000,
+        'One-hand fold stroller with all-wheel suspension, UPF 50+ canopy, '
+        'and lockable swivel front wheels.',
+    price: 46500,
+    originalPrice: 52000,
     rating: 4.8,
-    reviewCount: 203,
+    reviewCount: 142,
     imageUrl:
-        'https://images.pexels.com/photos/3662667/pexels-photo-3662667.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/DBEAFE/1E40AF.png?text=Ultra-Compact%0ACabin+Stroller',
     cardBg: AppColors.catGear,
   ),
 
   Product(
     id: 'p019',
-    name: 'Infant Car Seat',
+    name: 'Rear-Facing Infant Car Seat',
     brand: 'GRACO',
     category: Category.strollers,
     size: '0–13 kg',
     description:
-        'Rear-facing only car seat with 3-position recline. '
-        'SnugLock installation in under 60 seconds. '
-        'Side impact protection and easy-clean cover.',
-    price: 18500,
+        'SnugLock installation in under 60 seconds with side-impact protection, '
+        '3-position recline, and washable infant insert.',
+    price: 19500,
     rating: 4.7,
     reviewCount: 176,
     imageUrl:
-        'https://images.pexels.com/photos/6621462/pexels-photo-6621462.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/DBEAFE/1E40AF.png?text=Infant%0ACar+Seat',
     cardBg: AppColors.catGear,
   ),
 
   Product(
     id: 'p020',
-    name: 'Baby Carrier Wrap',
+    name: 'Ergonomic Mesh Baby Carrier',
     brand: 'ERGOBABY',
     category: Category.strollers,
-    size: ''
-        'Newborn+',
+    size: '3.2–20 kg',
     description:
-        'Breathable cotton wrap supports ergonomic M-position for hips. '
-        '5.5 m length fits all body types. Machine washable.',
-    price: 7500,
-    originalPrice: 9000,
-    rating: 4.6,
-    reviewCount: 141,
+        '4-position lumbar-support carrier maintaining the M-position for hip '
+        'health. Breathable mesh panel and UPF sun hood.',
+    price: 18900,
+    originalPrice: 21500,
+    rating: 4.9,
+    reviewCount: 284,
     imageUrl:
-        'https://images.pexels.com/photos/5938567/pexels-photo-5938567.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/DBEAFE/1E40AF.png?text=Ergonomic+Mesh%0ABaby+Carrier',
     cardBg: AppColors.catGear,
   ),
 
@@ -473,78 +450,71 @@ const List<Product> allProducts = [
 
   Product(
     id: 'p021',
-    name: 'Baby Sleeping Blanket',
-    brand: 'ADEN+ANAIS',
+    name: 'Cool-Mist Ultrasonic Humidifier',
+    brand: 'FRIDA BABY',
     category: Category.nursery,
-    size: '120 × 120 cm',
+    size: '2 L tank',
     description:
-        'Single-layer muslin swaddle blanket in GOTS-certified cotton. '
-        'Breathable, pre-washed for instant softness. '
-        'Multi-use: swaddle, stroller cover, play mat.',
-    price: 1800,
-    rating: 4.9,
-    reviewCount: 589,
+        'Whisper-quiet nursery humidifier runs up to 24 hours to ease congestion. '
+        'Auto shut-off and optional soft night glow.',
+    price: 7800,
+    rating: 4.7,
+    reviewCount: 234,
     imageUrl:
-        'https://images.pexels.com/photos/5938567/pexels-photo-5938567.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/E0E7FF/3730A3.png?text=Cool-Mist%0AHumidifier',
     cardBg: AppColors.catNursery,
   ),
 
   Product(
     id: 'p022',
-    name: 'Digital Baby Monitor',
+    name: 'HD Video Baby Monitor with Room Temp',
     brand: 'VTECH',
     category: Category.nursery,
-    size: 'Digital, 300 m',
+    size: '300 m range',
     description:
-        'Full-colour 2.8" display with night vision camera. '
-        'Two-way talk, lullaby player, room temperature display, '
-        'and low-battery alert. DECT 6.0 secure signal.',
-    price: 8500,
-    originalPrice: 9500,
-    rating: 4.6,
+        'Full-colour 2.8" display with infrared night vision, two-way audio, '
+        'lullaby player, and room temperature alerts.',
+    price: 8900,
+    originalPrice: 9900,
+    rating: 4.7,
     reviewCount: 214,
     imageUrl:
-        'https://images.pexels.com/photos/3737589/pexels-photo-3737589.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/E0E7FF/3730A3.png?text=HD+Video%0ABaby+Monitor',
     cardBg: AppColors.catNursery,
   ),
 
   Product(
     id: 'p023',
-    name: 'Portable Baby Crib',
+    name: 'Breathable Mesh Co-Sleeper Crib',
     brand: 'CHICCO',
     category: Category.nursery,
     size: 'Up to 9 kg',
     description:
-        'Lightweight portable co-sleeper crib with mesh sides for air circulation. '
-        'Folds flat for travel. Mattress and fitted sheet included.',
-    price: 12000,
+        'Lightweight bedside crib with drop-down side and full mesh panels for '
+        'safe airflow. Mattress and fitted sheet included.',
+    price: 12500,
     originalPrice: 14500,
-    rating: 4.7,
+    rating: 4.8,
     reviewCount: 128,
     imageUrl:
-        'https://images.pexels.com/photos/6621462/pexels-photo-6621462.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/E0E7FF/3730A3.png?text=Mesh+Co-Sleeper%0ACrib',
     cardBg: AppColors.catNursery,
   ),
 
   Product(
     id: 'p024',
-    name: 'White Noise Night Light',
+    name: 'White Noise & Smart Night Light',
     brand: 'HATCH',
     category: Category.nursery,
-    size: 'Smart, app-enabled',
+    size: 'App-enabled',
     description:
-        'Colour-changing night light with 11 white noise sounds. '
-        'App control for volume, colour, and schedules. '
-        'Toddler lock. USB powered.',
+        'Colour-changing night light with 11 soothing soundscapes, toddler lock, '
+        'and sleep schedule controls via mobile app.',
     price: 6200,
     rating: 4.8,
     reviewCount: 365,
     imageUrl:
-        'https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/E0E7FF/3730A3.png?text=White+Noise%0ANight+Light',
     cardBg: AppColors.catNursery,
   ),
 
@@ -552,58 +522,54 @@ const List<Product> allProducts = [
 
   Product(
     id: 'p025',
-    name: 'Soft Sole Baby Shoes',
+    name: 'Soft Sole Leather Crib Booties',
     brand: 'ROBEEZ',
     category: Category.shoes,
     size: '0–6 months',
     description:
-        'Non-slip suede sole that mimics barefoot walking. '
-        'Elasticated ankle keeps shoe on securely. '
-        'Machine washable, pre-walker certified.',
-    price: 1200,
-    originalPrice: 1500,
+        'Non-slip suede sole mimicking barefoot movement with elasticized ankle '
+        'stay-on fit for pre-walkers.',
+    price: 1450,
+    originalPrice: 1750,
     rating: 4.8,
     reviewCount: 267,
     imageUrl:
-        'https://images.pexels.com/photos/35537/child-children-girl-happy.jpg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/F3E8FF/4C1D95.png?text=Leather+Crib%0ABooties',
     cardBg: AppColors.catClothing,
   ),
 
   Product(
     id: 'p026',
-    name: 'Leather Moccasin Booties',
+    name: 'Hand-Stitched Leather Moccasins',
     brand: 'FRESHLY PICKED',
     category: Category.shoes,
     size: '3–6 months',
     description:
-        'Hand-stitched genuine moccasin leather. Flexible sole supports natural foot movement. '
-        'Stretch opening for easy on and off.',
+        'Genuine leather moccasins with flexible sole supporting natural foot '
+        'development and stretch opening for easy dressing.',
     price: 2200,
     rating: 4.9,
     reviewCount: 193,
     imageUrl:
-        'https://images.pexels.com/photos/35537/child-children-girl-happy.jpg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/F3E8FF/4C1D95.png?text=Leather%0AMoccasins',
     cardBg: AppColors.catClothing,
   ),
 
   Product(
     id: 'p027',
-    name: 'Anti-Slip Sock Shoes',
+    name: 'Anti-Slip Knit Sock Shoes',
     brand: 'STERNTALER',
     category: Category.shoes,
     size: '6–12 months',
     description:
-        'Thin ABS anti-slip dots on sole. Cotton-rich upper, '
-        'elasticated cuff. Machine washable at 30°C. 4 colour options.',
-    price: 780,
-    originalPrice: 950,
-    rating: 4.5,
+        'Cotton-rich sock-style shoes with grippy rubber sole dots and wide toe '
+        'box. Machine washable at 30°C.',
+    price: 820,
+    originalPrice: 980,
+    rating: 4.6,
     reviewCount: 142,
     imageUrl:
-        'https://images.pexels.com/photos/35537/child-children-girl-happy.jpg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/F3E8FF/4C1D95.png?text=Anti-Slip+Knit%0ASock+Shoes',
     cardBg: AppColors.catClothing,
   ),
 
@@ -614,15 +580,14 @@ const List<Product> allProducts = [
     category: Category.shoes,
     size: '12–18 months',
     description:
-        'Podiatrist-approved first walker with flexible rubber sole and wide toe box. '
-        'Velcro closure, anatomical inner sole.',
+        'Podiatrist-approved first walker with flexible rubber sole and wide toe '
+        'box. Velcro closure and anatomical inner sole.',
     price: 2800,
     originalPrice: 3200,
     rating: 4.7,
     reviewCount: 219,
     imageUrl:
-        'https://images.pexels.com/photos/35537/child-children-girl-happy.jpg'
-        '?auto=compress&cs=tinysrgb&w=600',
+        'https://placehold.co/600x600/F3E8FF/4C1D95.png?text=Canvas+First%0AWalker+Shoes',
     cardBg: AppColors.catClothing,
   ),
 ];

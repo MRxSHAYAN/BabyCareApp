@@ -1,57 +1,86 @@
-// lib/backend/firebase/firestore/product_service.dart
+// Firestore products collection.
+// Uncomment Firebase lines after `flutterfire configure`.
 //
-// Firestore products service — stub only.
-// No Firebase packages are installed yet.
-//
-// Firestore collection : products
-// Document ID          : product ID (e.g. "p001")
-//
-// Schema
-// ──────
-// Field           Type      Required   Notes
-// id              String    yes        same as document ID
-// name            String    yes
-// brand           String    yes
-// category        String    yes        matches Category.* constants in products.dart
-// size            String    yes        e.g. "200 ml", "0–3 months"
-// description     String    yes
-// price           Number    yes        PKR, stored as integer
-// originalPrice   Number    no         non-null means active discount
-// rating          Number    yes        0.0–5.0
-// reviewCount     Number    yes
-// imageUrl        String    yes        Pexels CDN URL or Firebase Storage URL
-// isAvailable     Boolean   yes
-// createdAt       Timestamp yes
-//
-// Note: cardBg (the tint color behind the product image) is NOT stored in
-// Firestore. The UI derives it from the product category using a local map.
+// Collection: products/{productId}
+//   id, name, brand, category, size, description,
+//   price, originalPrice, rating, reviewCount, imageUrl, isAvailable
+//   (cardBg is not stored — derived from category in the UI)
 
+// import 'package:cloud_firestore/cloud_firestore.dart';
+// import 'package:flutter/material.dart';
+// import 'package:babycare/app/theme/app_colors.dart';
 import 'package:babycare/core/data/products.dart';
 
 class ProductService {
-  // Fetch all products from Firestore.
-  // Firebase:
-  //   final snap = await FirebaseFirestore.instance.collection('products').get();
-  //   return snap.docs.map((d) => Product.fromMap(d.data())).toList();
+  // final _col = FirebaseFirestore.instance.collection('products');
+
   Future<List<Product>> getAllProducts() async {
-    throw UnimplementedError('Connect Firestore first.');
+    // try {
+    //   final snap = await _col.get();
+    //   return snap.docs.map((d) => _fromMap(d.data())).toList();
+    // } catch (_) { return allProducts; }
+    return allProducts;
   }
 
-  // Fetch products filtered by category.
-  // Firebase:
-  //   final snap = await FirebaseFirestore.instance
-  //       .collection('products')
-  //       .where('category', isEqualTo: category)
-  //       .get();
   Future<List<Product>> getByCategory(String category) async {
-    throw UnimplementedError('Connect Firestore first.');
+    // try {
+    //   final snap = await _col
+    //       .where('category', isEqualTo: category)
+    //       .where('isAvailable', isEqualTo: true)
+    //       .get();
+    //   return snap.docs.map((d) => _fromMap(d.data())).toList();
+    // } catch (_) { return byCategory(category); }
+    return byCategory(category);
   }
 
-  // Fetch a single product by its ID.
-  // Firebase:
-  //   final doc = await FirebaseFirestore.instance
-  //       .collection('products').doc(id).get();
   Future<Product?> getProduct(String id) async {
-    throw UnimplementedError('Connect Firestore first.');
+    // try {
+    //   final doc = await _col.doc(id).get();
+    //   if (!doc.exists) return null;
+    //   return _fromMap(doc.data()!);
+    // } catch (_) { return null; }
+    return null;
   }
+
+  // Run once to seed Firestore with the local product catalogue.
+  Future<void> seedProducts() async {
+    // final batch = FirebaseFirestore.instance.batch();
+    // for (final p in allProducts) {
+    //   batch.set(_col.doc(p.id), {
+    //     'id': p.id, 'name': p.name, 'brand': p.brand,
+    //     'category': p.category, 'size': p.size,
+    //     'description': p.description, 'price': p.price,
+    //     'originalPrice': p.originalPrice, 'rating': p.rating,
+    //     'reviewCount': p.reviewCount, 'imageUrl': p.imageUrl,
+    //     'isAvailable': p.isAvailable,
+    //     'createdAt': FieldValue.serverTimestamp(),
+    //   });
+    // }
+    // await batch.commit();
+  }
+
+  // Product _fromMap(Map<String, dynamic> d) {
+  //   final cat = d['category'] as String? ?? Category.care;
+  //   return Product(
+  //     id: d['id'], name: d['name'], brand: d['brand'],
+  //     category: cat, size: d['size'] ?? '',
+  //     description: d['description'] ?? '',
+  //     price: d['price'], originalPrice: d['originalPrice'],
+  //     rating: (d['rating'] as num).toDouble(),
+  //     reviewCount: d['reviewCount'],
+  //     imageUrl: d['imageUrl'] ?? '', isAvailable: d['isAvailable'] ?? true,
+  //     cardBg: _cardBg(cat),
+  //   );
+  // }
+
+  // Color _cardBg(String cat) {
+  //   switch (cat) {
+  //     case Category.clothing:  return AppColors.catClothing;
+  //     case Category.feeding:   return AppColors.catFeeding;
+  //     case Category.toys:      return AppColors.catToys;
+  //     case Category.strollers: return AppColors.catGear;
+  //     case Category.nursery:   return AppColors.catNursery;
+  //     default:                 return AppColors.catCare;
+  //   }
+  // }
 }

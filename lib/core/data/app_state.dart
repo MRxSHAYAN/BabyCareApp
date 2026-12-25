@@ -1,39 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:babycare/core/data/products.dart';
 
-// A single cart line item.
 class CartItem {
   final Product product;
   int qty;
-
   CartItem({required this.product, this.qty = 1});
-
   double get lineTotal => product.price * qty.toDouble();
 }
 
-// Central shared state for cart and wishlist.
-// Owned by HomeScreen and passed down to screens that need it.
 class AppState extends ChangeNotifier {
+  // Cart starts empty every session.
   final List<CartItem> cartItems = [];
 
-  // Pre-load 4 sample wishlist items so the wishlist tab is never empty on first launch.
+  // Wishlist pre-loaded with 4 sample items.
   final List<Product> wishlistItems = [
-    allProducts.firstWhere((p) => p.id == 'p013'), // Baby Skincare Gift Set
-    allProducts.firstWhere((p) => p.id == 'p016'), // Gentle Nourishing Lotion
-    allProducts.firstWhere((p) => p.id == 'p009'), // Plush Teddy Bear
-    allProducts.firstWhere((p) => p.id == 'p021'), // Baby Sleeping Blanket
+    allProducts.firstWhere((p) => p.id == 'p013'),
+    allProducts.firstWhere((p) => p.id == 'p016'),
+    allProducts.firstWhere((p) => p.id == 'p009'),
+    allProducts.firstWhere((p) => p.id == 'p021'),
   ];
 
   // ── Cart ──────────────────────────────────────────────────────────────────
 
-  bool isInCart(String productId) {
-    return cartItems.any((item) => item.product.id == productId);
-  }
+  bool isInCart(String productId) =>
+      cartItems.any((i) => i.product.id == productId);
 
   void addToCart(Product product, {int qty = 1}) {
-    final existing = cartItems.where((item) => item.product.id == product.id);
-    if (existing.isNotEmpty) {
-      existing.first.qty += qty;
+    final match = cartItems.where((i) => i.product.id == product.id);
+    if (match.isNotEmpty) {
+      match.first.qty += qty;
     } else {
       cartItems.add(CartItem(product: product, qty: qty));
     }
@@ -41,31 +36,34 @@ class AppState extends ChangeNotifier {
   }
 
   void removeFromCart(String productId) {
-    cartItems.removeWhere((item) => item.product.id == productId);
+    cartItems.removeWhere((i) => i.product.id == productId);
     notifyListeners();
   }
 
   void updateQty(String productId, int qty) {
-    final item = cartItems.where((i) => i.product.id == productId);
-    if (item.isNotEmpty) {
-      if (qty <= 0) {
-        removeFromCart(productId);
-      } else {
-        item.first.qty = qty;
-        notifyListeners();
-      }
+    if (qty <= 0) {
+      removeFromCart(productId);
+      return;
+    }
+    final match = cartItems.where((i) => i.product.id == productId);
+    if (match.isNotEmpty) {
+      match.first.qty = qty;
+      notifyListeners();
     }
   }
 
-  int get cartCount => cartItems.fold(0, (sum, item) => sum + item.qty);
+  void clearCart() {
+    cartItems.clear();
+    notifyListeners();
+  }
 
-  double get cartTotal => cartItems.fold(0.0, (sum, item) => sum + item.lineTotal);
+  int get cartCount => cartItems.fold(0, (s, i) => s + i.qty);
+  double get cartTotal => cartItems.fold(0.0, (s, i) => s + i.lineTotal);
 
   // ── Wishlist ──────────────────────────────────────────────────────────────
 
-  bool isInWishlist(String productId) {
-    return wishlistItems.any((p) => p.id == productId);
-  }
+  bool isInWishlist(String productId) =>
+      wishlistItems.any((p) => p.id == productId);
 
   void toggleWishlist(Product product) {
     if (isInWishlist(product.id)) {

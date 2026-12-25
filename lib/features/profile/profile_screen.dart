@@ -78,42 +78,77 @@ class ProfileScreen extends StatelessWidget {
                       const _SectionLabel('Account'),
                       const SizedBox(height: 10),
                       _MenuGroup(items: [
-                        _MenuItem(icon: Icons.person_outline_rounded, iconColor: AppColors.primary, iconBg: AppColors.primaryLight, label: 'Personal Info',
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EditProfileScreen(notifier: notifier)))),
-                        _MenuItem(icon: Icons.location_on_outlined, iconColor: AppColors.error, iconBg: AppColors.errorLight, label: 'Delivery Address',
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EditProfileScreen(notifier: notifier)))),
-                        _MenuItem(icon: Icons.credit_card_outlined, iconColor: AppColors.success, iconBg: AppColors.successLight, label: 'Payment Methods',
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PaymentMethodsScreen()))),
+                        _MenuItem(
+                          icon: Icons.person_outline_rounded,
+                          iconColor: AppColors.primary,
+                          iconBg: AppColors.primaryLight,
+                          label: 'Personal Info',
+                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EditProfileScreen(notifier: notifier))),
+                        ),
+                        _MenuItem(
+                          icon: Icons.location_on_outlined,
+                          iconColor: AppColors.error,
+                          iconBg: AppColors.errorLight,
+                          label: 'Delivery Address',
+                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EditProfileScreen(notifier: notifier))),
+                        ),
+                        _MenuItem(
+                          icon: Icons.credit_card_outlined,
+                          iconColor: AppColors.success,
+                          iconBg: AppColors.successLight,
+                          label: 'Payment Methods',
+                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PaymentMethodsScreen())),
+                        ),
                       ]),
                       const SizedBox(height: 20),
                       const _SectionLabel('Preferences'),
                       const SizedBox(height: 10),
                       _MenuGroup(items: [
-                        _MenuItem(icon: Icons.notifications_none_rounded, iconColor: AppColors.warning, iconBg: AppColors.warningLight, label: 'Notifications',
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen()))),
-                        _MenuItem(icon: Icons.lock_outline_rounded, iconColor: AppColors.primaryDark, iconBg: AppColors.primaryLight, label: 'Privacy & Security',
-                          onTap: () => _showPrivacySheet(context)),
-                        _MenuItem(icon: Icons.help_outline_rounded, iconColor: AppColors.primary, iconBg: AppColors.primaryLight, label: 'Help & Support',
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SupportScreen()))),
+                        _MenuItem(
+                          icon: Icons.notifications_none_rounded,
+                          iconColor: AppColors.warning,
+                          iconBg: AppColors.warningLight,
+                          label: 'Notifications',
+                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen())),
+                        ),
+                        _MenuItem(
+                          icon: Icons.lock_outline_rounded,
+                          iconColor: AppColors.primaryDark,
+                          iconBg: AppColors.primaryLight,
+                          label: 'Privacy & Security',
+                          onTap: () => _showPrivacySheet(context),
+                        ),
+                        _MenuItem(
+                          icon: Icons.help_outline_rounded,
+                          iconColor: AppColors.primary,
+                          iconBg: AppColors.primaryLight,
+                          label: 'Help & Support',
+                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SupportScreen())),
+                        ),
                       ]),
-                      const SizedBox(height: 24),
-                      GestureDetector(
-                        onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const AuthScreen())),
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          decoration: BoxDecoration(
-                            color: AppColors.errorLight,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
-                          ),
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.logout_rounded, color: AppColors.error, size: 18),
-                              SizedBox(width: 8),
-                              Text('Sign Out', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.error)),
-                            ],
+                      const SizedBox(height: 28),
+                      // Sign out — cleaner elevated look
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const AuthScreen())),
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                            decoration: BoxDecoration(
+                              color: AppColors.errorLight,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: AppColors.error.withValues(alpha: 0.3), width: 1.2),
+                            ),
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.logout_rounded, color: AppColors.error, size: 18),
+                                SizedBox(width: 8),
+                                Text('Sign Out', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.error)),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -251,14 +286,29 @@ class _MenuGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
-      child: Column(
-        children: List.generate(items.length, (i) => Column(
-          children: [
-            items[i],
-            if (i < items.length - 1) const Divider(height: 1, indent: 54, color: AppColors.divider),
-          ],
-        )),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF16213E).withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Column(
+          children: List.generate(items.length, (i) => Column(
+            children: [
+              items[i],
+              if (i < items.length - 1)
+                const Divider(height: 1, indent: 54, endIndent: 0, color: AppColors.divider),
+            ],
+          )),
+        ),
       ),
     );
   }

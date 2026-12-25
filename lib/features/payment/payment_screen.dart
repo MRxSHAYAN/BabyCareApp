@@ -45,6 +45,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
     if (!mounted) return;
     setState(() => _loading = false);
 
+    // Clear the cart after order is placed
+    widget.appState.clearCart();
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
